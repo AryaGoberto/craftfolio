@@ -84,7 +84,30 @@ Detail lengkap setiap task beserta *acceptance criteria*, *verification*, *depen
 - [x] Task 10: Dashboard Multi-CV Pengguna (`/dashboard`) dengan Kartu Visual, Menu `⋮` & Direct PDF Download (`feat/user-cv-dashboard`)
 
 ### Checkpoint 3: Full Roadmap Complete
-- [ ] Guest Mode tetap berfungsi 100% tanpa login; pengguna yang login (Google / Email & Password) dapat menyinkronkan multi-CV ke Cloud Firestore dengan aman
+- [x] Guest Mode tetap berfungsi 100% tanpa login; pengguna yang login (Google / Email & Password) dapat menyinkronkan multi-CV ke Cloud Firestore dengan aman
+- [x] Task 11: Overleaf-Grade `.tex` Generator & `pdflatex` PDF Compiler Engine selesai (`feat/overleaf-latex-pdf`)
+
+### Phase 3B: Penyempurnaan Cloud, Privasi & Ekosistem Lamaran
+- [x] Task 12: Pengaturan Akun, Ekspor Massal & Hapus Akun Permanen (`/settings`)
+- [ ] Task 13: Version History & Snapshot Restore (`users/{uid}/resumes/{resumeId}/versions`)
+- [ ] Task 14: Ekspor Format `.docx` Single-Column ATS-Friendly
+- [ ] Task 15: Shareable Public Link (`/share/[shareId]`)
+- [ ] Task 16: Job Application Tracker Terintegrasi Versi CV (`/tracker`)
+
+### Checkpoint 4: Phase 3B Complete
+- [ ] Seluruh fitur Cloud lanjutan, `.docx`, Version History, `/settings`, `/share/[shareId]`, dan `/tracker` terverifikasi dan aman di `firestore.rules`
+
+### Phase 4: AI Tailoring Lanjutan, Produktivitas Editor & Tipografi
+- [ ] Task 17: Inline Bold Ringan (`**teks**`) di HTML Preview, `@react-pdf/renderer` & LaTeX
+- [ ] Task 18: Bank Kata Kerja Aktif (ID/EN) & Deteksi Frasa Pasif Deterministik
+- [ ] Task 19: Perluasan JD Keyword Matcher untuk Bidang Non-Tech & Custom Keywords
+- [ ] Task 20: AI Cover Letter / Email Lamaran Generator (`/api/ai/cover-letter`)
+- [ ] Task 21: AI Tailoring Advisor per Lowongan (`/api/ai/tailor-advisor`)
+- [ ] Task 22: Click-to-Jump (Live Preview ↔ Form Editor) & One-Page Fit Helper
+- [ ] Task 23: Command Palette (`Cmd/Ctrl + K`) untuk Navigasi & Aksi Cepat Editor
+
+### Checkpoint 5: Phase 4 Complete
+- [ ] Seluruh unit test lulus (`npm test`), lint & tipe bersih, build production sukses, dan fitur AI/ATS baru mematuhi *factuality guardrails* serta *Paper Isolation Rule*
 
 ## Risks and Mitigations
 

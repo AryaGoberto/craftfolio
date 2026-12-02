@@ -106,13 +106,38 @@ Dokumen ini merangkum seluruh fitur **Craftfolio** berdasarkan [PRD.md](./PRD.md
 - [x] **Dashboard Multi-CV Pengguna (`/dashboard`)** — *Branch: `feat/user-cv-dashboard`*
   - **Penjelasan:** Halaman dashboard untuk pengguna yang sudah login guna mengelola seluruh CV yang sedang dibuat maupun draf dalam bentuk **kartu visual** (pratinjau kertas A4 mini, status otomatis *Siap / Draf*, pencarian & filter), dilengkapi tombol **Download PDF langsung tanpa masuk editor** serta menu aksi **`⋮`** (*Buka di Editor, Rename, Duplikasi, Download PDF, Export `.json`, Hapus*).
   - **File:** `src/app/dashboard/page.tsx`, `src/components/dashboard/CvDocumentCard.tsx`, `src/components/dashboard/DashboardStates.tsx`, `src/lib/pdf-download.tsx`, `src/lib/dashboard-utils.ts`, `src/lib/__tests__/dashboard-utils.test.ts`
-- [ ] **Pengaturan Akun & Privasi (`/settings`)** — *Branch: `feat/settings-page`*
-  - **Penjelasan:** Halaman pengaturan bahasa UI, ekspor seluruh data, kebijakan privasi, dan penghapusan data permanen.
-- [ ] **Job Application Tracker (Opsional)** — *Branch: `feat/job-tracker`*
-  - **Penjelasan:** Pencatatan lamaran kerja sederhana (Perusahaan, Posisi, Versi CV yang dipakai, Tanggal lamar, Status: *Draft / Applied / Interview / Rejected / Offer*, Catatan).
-- [ ] **Shareable Public Link (Opsional)** — *Branch: `feat/public-share`*
-  - **Penjelasan:** Tautan web publik baca-saja untuk dibagikan ke perekrut lengkap dengan tombol unduh PDF.
-- [ ] **Ekspor Format `.docx` (Future)** — *Branch: `feat/docx-export`*
-  - **Penjelasan:** Ekspor dokumen CV ke format Microsoft Word (`.docx`) untuk pengguna yang membutuhkan penyuntingan lanjutan di Word.
+- [ ] **Version History & Snapshot Restore** — *Branch: `feat/version-history`*
+  - **Penjelasan:** Memanfaatkan subkoleksi `versions` di `firestore.rules` (`users/{uid}/resumes/{resumeId}/versions/{versionId}`) untuk menyimpan checkpoint manual berlabel, melihat pratinjau/perbandingan versi sebelumnya, dan melakukan *restore* 1 klik.
+- [x] **Pengaturan Akun & Privasi (`/settings`)** — *Branch: `feat/settings-page`*
+  - **Penjelasan:** Halaman pengaturan skema warna UI, preferensi maskot Foldy, ekspor & impor massal seluruh data CV (`.json`), informasi privasi, dan penghapusan akun serta data Cloud Firestore secara permanen dengan re-autentikasi.
+  - **File:** `src/app/settings/page.tsx`, `src/components/settings/DeleteAccountDialog.tsx`, `src/lib/settings-backup.ts`, `src/lib/firebase/auth.ts`, `src/lib/firebase/firestore-sync.ts`, `src/lib/foldy-prefs.ts`, `src/lib/__tests__/settings-backup.test.ts`
+- [ ] **Job Application Tracker (`/tracker`)** — *Branch: `feat/job-tracker`*
+  - **Penjelasan:** Pencatatan lamaran kerja yang terhubung langsung ke versi `resumeId` yang dikirim (Perusahaan, Posisi, Tautan lowongan, Tanggal lamar, Status: *Draft / Applied / Interview / Rejected / Offer*, Catatan).
+- [ ] **Shareable Public Link (`/share/[shareId]`)** — *Branch: `feat/public-share`*
+  - **Penjelasan:** Tautan web publik baca-saja untuk dibagikan ke perekrut lengkap dengan tombol unduh PDF serta kontrol aktif/nonaktif (*revoke*) oleh pemilik.
+- [ ] **Ekspor Format `.docx` (Microsoft Word)** — *Branch: `feat/docx-export`*
+  - **Penjelasan:** Ekspor dokumen CV satu kolom yang rapi dan ramah ATS ke format Microsoft Word (`.docx`) untuk pengguna yang membutuhkan penyuntingan lanjutan atau persyaratan rekruter.
 - [ ] **Upgrade Mesin PDF ke Playwright / Typst (Opsional)** — *Branch: `feat/playwright-pdf`*
-  - **Penjelasan:** Opsi migrasi mesin render PDF jika diperlukan kesamaan *pixel-perfect* 100% antara semantic HTML/CSS preview dan hasil cetak.
+  - **Penjelasan:** Opsi migrasi/ekstensi mesin render PDF jika diperlukan kesamaan *pixel-perfect* 100% antara semantic HTML/CSS preview dan hasil cetak.
+
+---
+
+## Fase 4 — Ekstensi Lanjutan: AI Tailoring, Produktivitas Editor & Tipografi
+
+### 4.1 Upgrade Fitur AI & Job Tailoring
+- [ ] **AI Cover Letter & Email Lamaran Generator (`/api/ai/cover-letter`)** — *Branch: `feat/ai-cover-letter`*
+  - **Penjelasan:** Menghasilkan draf surat lamaran (*cover letter*) dan email lamaran ke HRD dalam bahasa Indonesia/Inggris berdasarkan isi CV aktif dan teks *Job Description*, tetap dengan *factuality guardrails* (dilarang mengarang pengalaman/angka) serta fitur salin & unduh PDF senada.
+- [ ] **Perluasan JD Matcher untuk Bidang Non-Tech & Custom Keywords** — *Branch: `feat/jd-matcher-non-tech`*
+  - **Penjelasan:** Memperluas `SKILL_CATALOG` di `src/lib/jd-matcher.ts` untuk peran non-IT (Finance, HR, Marketing, Legal, Operations, Produk) serta ekstraksi frasa kata kunci kustom dari teks JD secara deterministik di browser.
+- [ ] **AI Tailoring Advisor per Lowongan (`/api/ai/tailor-advisor`)** — *Branch: `feat/ai-tailor-advisor`*
+  - **Penjelasan:** Menganalisis relevansi item pengalaman/proyek/bullet terhadap teks JD yang ditempel, menyarankan item yang layak ditampilkan/disembunyikan (`isVisible`) dan urutan *section* optimal dengan pratinjau konfirmasi 1 klik.
+
+### 4.2 Produktivitas Editor, Tipografi & Ergonomi
+- [ ] **Inline Bold Ringan (`**teks**`) di Bullet Point** — *Branch: `feat/inline-bold-bullets`*
+  - **Penjelasan:** Dukungan penanda tebal sederhana pada angka atau pencapaian kunci di `BulletListEditor.tsx` yang dirender konsisten di `ResumeHtmlRenderer.tsx`, `PdfDocument.tsx` (`@react-pdf/renderer`), dan `\textbf{}` di `latex-generator.ts` tanpa merusak struktur pembacaan teks ATS.
+- [ ] **Bank Kata Kerja Aktif (ID/EN) & Deteksi Frasa Pasif Deterministik** — *Branch: `feat/action-verb-library`*
+  - **Penjelasan:** Daftar kata kerja aktif terkurasi berdasarkan kategori (*Kepemimpinan, Teknis, Analitis, Komunikasi*) di `BulletListEditor.tsx` plus aturan deterministik di `ats-linter.ts` untuk mendeteksi frasa pasif/klise (*"Bertanggung jawab atas"*, *"Responsible for"*) tanpa memakan kuota AI.
+- [ ] **Click-to-Jump (Preview ↔ Form Editor) & One-Page Fit Helper** — *Branch: `feat/preview-jump-fit-helper`*
+  - **Penjelasan:** Klik bagian/item pada Live Preview otomatis menggulir dan menyorot form terkait di panel editor, disertai asisten *One-Page Fit Helper* yang mengidentifikasi bullet > 2 baris atau item berprioritas rendah saat terjadi *page overflow* tipis.
+- [ ] **Command Palette (`Cmd/Ctrl + K`)** — *Branch: `feat/command-palette`*
+  - **Penjelasan:** Palet perintah cepat dari keyboard untuk berpindah antar dokumen CV, pindah *section*, menyalakan ATS X-Ray, membuka JD Matcher / ATS Checker, atau memicu ekspor PDF/LaTeX.

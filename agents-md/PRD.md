@@ -170,7 +170,18 @@ Mendukung bagian standar ATS dengan entri yang dapat diulang (*repeatable entrie
 * **FR-3.1 (Autentikasi Opsional Firebase & Cloud Firestore Sync):** Login / Daftar menggunakan **Google** maupun **Email & Password** biasa (dilengkapi fitur *Reset Password*). Data `localStorage` dari *Guest Mode* digabungkan otomatis (*two-way timestamp merge*) ke Cloud Firestore (`users/{uid}/resumes/{docId}`) saat pengguna masuk, tanpa menghapus draf lokal. Tersedia fitur keluar (*Sign Out*) serta hapus akun & data cloud permanen.
 * **FR-3.2 (Dashboard Multi-CV Pengguna `/dashboard`):** Halaman dashboard berbentuk grid kartu visual (*CV Cards*) untuk pengguna yang login guna memantau CV siap pakai maupun draf, mengunduh PDF langsung dari kartu tanpa harus membuka `/editor`, serta melakukan aksi cepat lewat menu titik tiga `⋮` (*Edit, Rename, Duplikasi per perusahaan/posisi, Export `.json`, dan Hapus*).
 * **FR-3.3 (Job Application Tracker — Opsional):** Pelacakan lamaran sederhana (Perusahaan, Posisi, Versi CV yang dipakai, Tanggal lamar, Status: *Draft / Applied / Interview / Rejected / Offer*, Catatan & pengingat). Tetap bersifat opsional agar fokus produk tetap sebagai CV builder.
-* **FR-3.4 (Shareable Public Link — Opsional):** Tautan web publik baca-saja untuk dibagikan ke perekrut lengkap dengan tombol unduh PDF.
+* **FR-3.4 (Shareable Public Link — Opsional):** Tautan web publik baca-saja untuk dibagikan ke perekrut lengkap dengan tombol unduh PDF serta kontrol aktif/nonaktif oleh pemilik.
+* **FR-3.5 (Version History & Snapshot Restore):** Penyimpanan checkpoint manual berlabel pada subkoleksi `versions` (`users/{uid}/resumes/{docId}/versions/{versionId}`), perbandingan perubahan, dan pemulihan versi lama 1 klik.
+* **FR-3.6 (Pengaturan Akun & Privasi `/settings`):** Pengaturan bahasa/tema/maskot, ekspor massal seluruh data CV (`.json`), ringkasan kebijakan privasi, dan penghapusan akun serta seluruh data cloud permanen.
+
+### Fase 4: Produktivitas Editor, AI Tailoring Lanjutan & Ekosistem Karier (Post-MVP Extensions)
+* **FR-4.1 (Inline Bold Ringan `**teks**`):** Dukungan penekanan teks tebal terbatas pada angka/pencapaian kunci di bullet point yang dirender seragam di HTML Preview, `@react-pdf/renderer`, dan `\textbf{}` di LaTeX tanpa mengganggu ekstraksi teks ATS.
+* **FR-4.2 (Bank Kata Kerja Aktif & Deteksi Frasa Pasif):** Pustaka kata kerja aktif terkurasi (ID/EN) di editor bullet serta aturan deterministik untuk mendeteksi frasa pasif/klise tanpa biaya AI.
+* **FR-4.3 (JD Keyword Matcher Non-Tech & Custom Keywords):** Perluasan kamus keahlian untuk peran non-teknis (*Finance, HR, Marketing, Legal, Operations, Product*) beserta dukungan penambahan kata kunci kustom dari JD.
+* **FR-4.4 (AI Cover Letter / Email Lamaran Generator):** Pembuatan draf surat lamaran dan email singkat ke rekruter berdasarkan fakta CV aktif + teks JD, tetap terikat *factuality guardrails* dan membutuhkan review pengguna.
+* **FR-4.5 (AI Tailoring Advisor per Lowongan):** Rekomendasi cerdas untuk menyalakan/menyembunyikan item (`isVisible`) dan menyesuaikan urutan *section* terhadap target JD dengan persetujuan eksplisit pengguna.
+* **FR-4.6 (Click-to-Jump & One-Page Fit Helper):** Navigasi langsung dari item di Live Preview ke form editor terkait, serta asisten deterministik untuk membantu CV yang meluber tipis agar muat rapi dalam 1 halaman.
+* **FR-4.7 (Command Palette `Cmd/Ctrl + K`):** Navigasi cepat berbasis keyboard untuk berpindah dokumen, melompat ke *section*, mengganti mode preview/tema, dan mengeksekusi ekspor.
 
 ---
 
@@ -461,5 +472,10 @@ src/
 
 ### Fase 3: Cloud Sync, Multi-CV & Scaling (Pasca-Rilis)
 * Autentikasi opsional & migrasi otomatis `localStorage` ke Firebase Auth + Cloud Firestore (`firestore.rules`).
-* Dashboard `/app` untuk manajemen multi-CV dan *version history*.
-* Fitur opsional: *Job Application Tracker*, *Shareable Public Link*, dan ekspor **DOCX**.
+* Dashboard `/dashboard` untuk manajemen multi-CV, *version history*, serta halaman `/settings` untuk ekspor data & penghapusan akun.
+* Fitur ekosistem karier: *Job Application Tracker* (`/tracker`), *Shareable Public Link* (`/share/[shareId]`), dan ekspor **DOCX**.
+
+### Fase 4: AI Tailoring Lanjutan & Produktivitas Editor
+* **Inline Bold Ringan (`**teks**`)**, **Bank Kata Kerja Aktif (ID/EN)**, serta deteksi frasa pasif deterministik di `ats-linter.ts`.
+* Perluasan **JD Keyword Matcher** untuk bidang non-tech & custom keywords, **AI Cover Letter Generator**, serta **AI Tailoring Advisor**.
+* Ergonomi editor tingkat lanjut: **Click-to-Jump (Preview ↔ Form)**, **One-Page Fit Helper**, dan **Command Palette (`Cmd/Ctrl + K`)**.
