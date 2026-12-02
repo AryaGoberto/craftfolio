@@ -1,115 +1,92 @@
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LandingAuthActions } from "@/components/auth/LandingAuthActions";
+import { HeroAtmosphere } from "@/components/landing/HeroAtmosphere";
 import { LandingFoldyHero } from "@/components/landing/LandingFoldyHero";
 import { HeroWorkspacePreview } from "@/components/landing/HeroWorkspacePreview";
-import { WorkflowShowcase } from "@/components/landing/WorkflowShowcase";
+import { WordHighlightMoment } from "@/components/landing/WordHighlightMoment";
 import { TemplateStripSection } from "@/components/landing/TemplateStripSection";
 import { ComparisonAndCtaSection } from "@/components/landing/ComparisonAndCtaSection";
 
-export default function HomePage() {
+/*
+ * Plan (kind: software, inspired by tasteskill.dev luminous horizon + floating frosted glass pill nav)
+ * Typography: Funnel Display (headings), Geist (landing UI), Geist Mono (badges/commands)
+ * Palette: Warm Forest Sage (#06140F -> #165B48 -> #34B884 -> ui-canvas, Light & Dark Mode) + Paper Isolation Rule (#FFFFFF CV paper)
+ */
+export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-ui-canvas text-ui-text">
-      {/* Accessible Skip Link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-2 focus:rounded-md focus:bg-ui-primary focus:text-white focus:text-[12px] focus:font-medium"
-      >
-        Langsung ke konten utama
-      </a>
+    <div className="min-h-screen bg-ui-canvas text-ui-text font-[family-name:var(--font-landing)] overflow-x-clip">
+      {/* Floating Frosted Glass Pill Header (inline Tailwind utilities guarantee crisp glass contrast) */}
+      <header className="fixed top-3.5 sm:top-5 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
+        <div className="pointer-events-auto max-w-[920px] mx-auto h-12 sm:h-13 px-3 sm:px-4 rounded-2xl bg-[#071A13]/80 border border-white/15 backdrop-blur-xl shadow-[0_14px_36px_-10px_rgba(4,12,9,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center justify-between gap-3">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-[#092219] focus:text-[14px] focus:font-semibold"
+          >
+            Lewati ke konten utama
+          </a>
 
-      {/* Sticky Editorial Header */}
-      <header className="sticky top-0 z-30 h-14 bg-ui-card/95 backdrop-blur-xs border-b border-ui-border">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 shrink-0 text-ui-text"
-            >
-              <BrandLogo className="h-7 w-auto shrink-0" />
-              <span className="text-[14px] font-semibold tracking-[-0.01em] text-ui-text">
-                Craftfolio
-              </span>
-            </Link>
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-white font-display font-medium text-[16px] tracking-tight shrink-0"
+          >
+            <BrandLogo className="h-5 w-auto text-[#6EE7B7] shrink-0" />
+            <span>Craftfolio</span>
+          </Link>
 
-            <span className="hidden sm:inline-block h-4 w-px bg-ui-border" aria-hidden="true" />
-
-            <Link
-              href="/templates"
-              className="hidden sm:inline-flex items-center px-2 py-1 rounded-md text-[12.5px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle transition-colors"
-            >
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden md:flex items-center gap-6 text-[13.5px] font-medium text-white/80"
+          >
+            <a href="#workspace" className="taste-nav-link hover:text-white">
+              Editor
+            </a>
+            <a href="#alur" className="taste-nav-link hover:text-white">
+              Alur
+            </a>
+            <a href="#template" className="taste-nav-link hover:text-white">
               Template
-            </Link>
-          </div>
-
-          <nav aria-label="Navigasi utama">
-            <LandingAuthActions />
+            </a>
+            <a href="#perbandingan" className="taste-nav-link hover:text-white">
+              Perbandingan
+            </a>
           </nav>
+
+          <LandingAuthActions />
         </div>
       </header>
 
-      <main id="main-content" className="flex-1">
-        {/* Hero Section */}
-        <section
-          aria-labelledby="hero-heading"
-          className="px-4 sm:px-6 pt-14 sm:pt-20 pb-16 sm:pb-24"
-        >
-          <div className="max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-ui-card border border-ui-border text-[11.5px] font-medium text-ui-text-secondary">
-              <span
-                className="w-1.5 h-1.5 rounded-full bg-ui-success"
-                aria-hidden="true"
-              />
-              Guest Mode Aktif · Sinkronisasi Cloud Opsional
-            </div>
-
+      <main id="main-content">
+        {/* Screen 1: Luminous Warm Forest Sage Horizon Hero + Interactive Showcase */}
+        <HeroAtmosphere>
+          <div className="max-w-4xl mx-auto text-center">
             <h1
               id="hero-heading"
-              className="mt-5 text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-ui-text leading-[1.12]"
+              className="taste-enter-1 font-display font-medium text-[36px] sm:text-[54px] lg:text-[66px] leading-[1.03] tracking-[-0.035em] text-white drop-shadow-[0_2px_20px_rgba(0,0,0,0.22)]"
             >
-              Kualitas tipografi sekelas LaTeX, semudah mengisi formulir.
+              Pembuat CV ATS sekelas LaTeX
+              <span className="block">untuk pelamar kerja</span>
             </h1>
 
-            <p className="mt-5 text-[15px] sm:text-[17px] text-ui-text-secondary max-w-2xl mx-auto leading-relaxed">
-              Susun CV satu kolom yang bersih, presisi, dan mudah dibaca perekrut maupun parser ATS—tanpa menulis kode markup dan tanpa menggeser garis secara manual.
+            <p className="taste-enter-2 mt-5 text-[16px] sm:text-[18.5px] text-white/88 leading-[1.6] max-w-[52ch] mx-auto">
+              Isi formulir terstruktur di Master Profile sekali saja, sesuaikan poin per lowongan, lalu unduh PDF satu kolom tanpa menulis kode LaTeX.
             </p>
 
             <LandingFoldyHero />
-
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-ui-text-secondary">
-              <li className="inline-flex items-center gap-1.5">
-                <CheckCircle2
-                  className="w-3.5 h-3.5 text-ui-success shrink-0"
-                  aria-hidden="true"
-                />
-                <span>PDF Vector 100% selectable text</span>
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CheckCircle2
-                  className="w-3.5 h-3.5 text-ui-success shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Tanpa wajib daftar akun</span>
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CheckCircle2
-                  className="w-3.5 h-3.5 text-ui-success shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Backup JSON &amp; Cloud Sync</span>
-              </li>
-            </ul>
           </div>
 
-          {/* Authentic Interactive-Style Split-Screen Product Preview */}
           <div className="mt-12 sm:mt-14">
             <HeroWorkspacePreview />
           </div>
-        </section>
+        </HeroAtmosphere>
 
-        <WorkflowShowcase />
+        {/* Screen 2: Dealt Scroll Moment (word-highlight) + 3-Step Mechanism */}
+        <WordHighlightMoment />
+
+        {/* Screen 3: 4 Curated ATS Templates */}
         <TemplateStripSection />
+
+        {/* Screen 4 & 5: Honest Comparison Table + Combined Close & Footer */}
         <ComparisonAndCtaSection />
       </main>
     </div>

@@ -1,11 +1,37 @@
 import type { Metadata } from "next";
-import { Inter, Roboto, Merriweather } from "next/font/google";
+import {
+  Funnel_Display,
+  Geist,
+  Geist_Mono,
+  Inter,
+  Merriweather,
+  Roboto,
+} from "next/font/google";
 import { COLOR_SCHEME_INIT_SCRIPT } from "@/lib/color-scheme";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+const funnelDisplay = Funnel_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-funnel-display",
+});
+
+const geist = Geist({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-geist",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  preload: false,
+  variable: "--font-geist-mono",
 });
 
 const roboto = Roboto({
@@ -25,9 +51,9 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-  title: "Craftfolio — ATS CV Builder",
+  title: "Craftfolio: Pembuat CV ATS sekelas LaTeX untuk pelamar kerja",
   description:
-    "Kualitas tipografi sekelas LaTeX, semudah mengisi Google Form.",
+    "Susun CV satu kolom dengan Master Profile, ATS X-Ray asli, dan PDF 100% selectable text langsung di browser tanpa menulis kode LaTeX.",
   icons: {
     icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
     shortcut: "/logo.svg",
@@ -39,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${inter.variable} ${roboto.variable} ${merriweather.variable} h-full antialiased`}
+      className={`${inter.variable} ${funnelDisplay.variable} ${geist.variable} ${geistMono.variable} ${roboto.variable} ${merriweather.variable} h-full antialiased`}
     >
       <head>
         <script

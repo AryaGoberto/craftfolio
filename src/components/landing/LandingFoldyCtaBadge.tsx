@@ -8,10 +8,10 @@ export function LandingFoldyCtaBadge() {
   if (prefs.visibility === "hidden") return null;
 
   return (
-    <div className="mb-4 flex justify-center">
+    <div className="flex justify-start">
       <FoldyMascot
         mood="happy"
-        size="md"
+        size="sm"
         engine="ambient"
         interactiveClick
         showShadow

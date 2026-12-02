@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye } from "lucide-react";
+import { ArrowRight, Eye, Sparkles } from "lucide-react";
 import type { FoldyMood } from "@/lib/foldy-coach";
 import { setFoldyVisibility, useFoldyPrefs } from "@/lib/foldy-prefs";
 import { FoldyMascot } from "@/components/mascot/FoldyMascot";
@@ -15,23 +15,19 @@ interface ReactionItem {
 const HERO_REACTIONS: ReactionItem[] = [
   {
     mood: "cursor",
-    message: "Hai! Aku Foldy — siap bantu rapikan CV ATS kamu tanpa ribet LaTeX.",
-  },
-  {
-    mood: "happy",
-    message: "Yeay! Layout satu kolom & teks 100% selectable sudah otomatis aman.",
-  },
-  {
-    mood: "ai",
-    message: "AI Gemini juga siap memoles bullet pengalaman kerjamu biar lebih terukur.",
+    message: "1 kolom linear · teks PDF 100% selectable · gratis tanpa login",
   },
   {
     mood: "crafty",
-    message: "Punya banyak lamaran? Sembunyikan item tertentu tanpa hapus Master Profile.",
+    message: "Sembunyikan item per lowongan tanpa hapus Master Profile",
   },
   {
     mood: "eureka",
-    message: "Aha! Cocokkan CV dengan Job Description langsung di editor dalam hitungan detik.",
+    message: "Cocokkan kata kunci Job Description langsung di browser",
+  },
+  {
+    mood: "happy",
+    message: "Auto-save lokal & sinkronisasi Cloud Firestore opsional",
   },
 ];
 
@@ -43,7 +39,7 @@ export function LandingFoldyHero() {
   const activeReaction = HERO_REACTIONS[reactionIdx];
   const displayMood: FoldyMood = ctaHovered ? "wink" : activeReaction.mood;
   const displayMessage = ctaHovered
-    ? "Yuk mulai sekarang — gratis, tanpa wajib daftar akun!"
+    ? "Langsung masuk editor — tanpa wajib buat akun"
     : activeReaction.message;
 
   const cycleReaction = () => {
@@ -51,66 +47,56 @@ export function LandingFoldyHero() {
   };
 
   return (
-    <div className="mt-8 flex flex-col items-center">
-      {/* Primary Hero CTAs */}
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+    <div className="taste-enter-3 mt-8 flex flex-col items-center gap-4">
+      {/* Dual Action Row (tasteskill.dev style: dark frosted status/mascot pill + crisp bright primary CTA) */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
+        {prefs.visibility === "hidden" ? (
+          <button
+            type="button"
+            onClick={() => setFoldyVisibility("full")}
+            className="inline-flex items-center justify-center gap-2.5 h-12 px-5 rounded-xl bg-[#0B1C16]/80 border border-white/15 text-white/90 text-[13.5px] font-mono backdrop-blur-md hover:bg-[#0B1C16]/95 transition-colors"
+          >
+            <Eye className="w-4 h-4 text-[#7ED9B7]" aria-hidden="true" />
+            <span>Tampilkan Foldy · ATS Coach</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={cycleReaction}
+            className="group inline-flex items-center justify-center sm:justify-start gap-3 h-12 pl-2 pr-4 rounded-xl bg-[#0B1C16]/80 border border-white/15 text-left backdrop-blur-md hover:bg-[#0B1C16]/95 hover:border-white/25 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            aria-label="Klik Foldy untuk melihat ringkasan fitur"
+          >
+            <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+              <FoldyMascot
+                mood={displayMood}
+                size="xs"
+                engine={prefs.visibility === "quiet" ? "ambient" : "interactive"}
+                showShadow={false}
+                ariaLabel="Maskot Foldy"
+              />
+            </span>
+            <span className="text-[13px] font-mono text-[#D6F5E8] truncate max-w-[300px] sm:max-w-[340px]">
+              {displayMessage}
+            </span>
+            <Sparkles
+              className="w-3.5 h-3.5 text-[#7ED9B7] opacity-75 group-hover:opacity-100 shrink-0"
+              aria-hidden="true"
+            />
+          </button>
+        )}
+
         <Link
           href="/editor"
           onMouseEnter={() => setCtaHovered(true)}
           onMouseLeave={() => setCtaHovered(false)}
           onFocus={() => setCtaHovered(true)}
           onBlur={() => setCtaHovered(false)}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-11 px-6 rounded-md bg-ui-primary text-white text-[13.5px] font-medium hover:bg-ui-primary-hover transition-colors"
+          className="taste-btn inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-white text-[#0E2B21] text-[15px] font-semibold shadow-[0_12px_28px_-10px_rgba(6,15,11,0.45)] hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          Buat CV Sekarang — Gratis
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
-        <Link
-          href="/templates"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-ui-card border border-ui-border text-ui-text text-[13.5px] font-medium hover:bg-ui-subtle transition-colors"
-        >
-          Lihat 4 Template ATS
+          <span>Buka Editor</span>
+          <ArrowRight className="w-4 h-4 taste-arrow" aria-hidden="true" />
         </Link>
       </div>
-
-      {/* Editorial Foldy Companion Strip (zero floating widget, pauses off-screen) */}
-      {prefs.visibility === "hidden" ? (
-        <button
-          type="button"
-          onClick={() => setFoldyVisibility("full")}
-          className="mt-5 inline-flex items-center gap-1.5 text-[11.5px] text-ui-text-muted hover:text-ui-link transition-colors"
-        >
-          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-          Tampilkan maskot Foldy
-        </button>
-      ) : (
-        <div className="mt-6 inline-flex flex-col sm:flex-row items-center gap-3 px-4 py-2.5 rounded-xl bg-ui-card border border-ui-border shadow-2xs max-w-xl text-center sm:text-left">
-          <div className="w-14 h-14 rounded-lg bg-ui-panel border border-ui-divider flex items-center justify-center shrink-0">
-            <FoldyMascot
-              mood={displayMood}
-              size="md"
-              engine={prefs.visibility === "quiet" ? "ambient" : "interactive"}
-              interactiveClick
-              showShadow
-              onClick={cycleReaction}
-              ariaLabel="Klik Foldy untuk melihat ekspresi lainnya"
-            />
-          </div>
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center justify-center sm:justify-start gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-ui-link">
-                Foldy · ATS Coach
-              </span>
-              <span className="text-[10.5px] text-ui-text-muted">
-                · Klik Foldy untuk reaksi
-              </span>
-            </div>
-            <p className="text-[12.5px] text-ui-text-secondary leading-snug">
-              {displayMessage}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

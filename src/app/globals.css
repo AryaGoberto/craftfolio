@@ -141,6 +141,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-landing: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif-academic: "CMU Serif", Georgia, serif;
   --font-serif-editorial: var(--font-merriweather), Georgia, serif;
 
@@ -249,5 +252,275 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
   dialog.craftfolio-dialog,
   dialog.craftfolio-dialog::backdrop {
     transition-duration: 0.1s;
+  }
+}
+
+/* ==========================================================================
+   Landing Page — Luminous Forest Sage Horizon, Motion & Micro-Interactions
+   ========================================================================== */
+
+:root {
+  --taste-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --taste-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Living atmospheric glow orbs drifting smoothly behind the hero */
+@keyframes taste-orb-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-8%, 0%, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(9%, -5%, 0) scale(1.12);
+    opacity: 0.92;
+  }
+}
+
+@keyframes taste-orb-drift-b {
+  0%,
+  100% {
+    transform: translate3d(7%, 2%, 0) scale(1.08);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-9%, -4%, 0) scale(0.95);
+    opacity: 0.85;
+  }
+}
+
+@keyframes taste-horizon-sweep {
+  0%,
+  100% {
+    transform: translate3d(-10%, 0, 0) scaleX(0.96);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(10%, 0, 0) scaleX(1.08);
+    opacity: 0.88;
+  }
+}
+
+.taste-orb-a {
+  animation: taste-orb-drift-a 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.taste-orb-b {
+  animation: taste-orb-drift-b 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.taste-horizon-sweep {
+  animation: taste-horizon-sweep 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* ATS X-Ray scanning laser beam inside showcase preview */
+@keyframes taste-scan-beam {
+  0% {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(290px);
+    opacity: 0;
+  }
+}
+
+.taste-scan-beam {
+  animation: taste-scan-beam 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Live pulsing status ring */
+@keyframes taste-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.taste-pulse-ring {
+  animation: taste-pulse-ring 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+/* Tab panel & item reveal animation */
+@keyframes taste-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.taste-panel-in {
+  animation: taste-panel-in 300ms var(--taste-ease-enter) both;
+}
+
+/* Hero load-once kinetic entrance (blur-to-sharp rise) */
+@keyframes taste-blur-rise {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes taste-window-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.taste-enter-1 {
+  animation: taste-blur-rise 720ms var(--taste-ease-enter) both;
+}
+
+.taste-enter-2 {
+  animation: taste-blur-rise 600ms var(--taste-ease-enter) 110ms both;
+}
+
+.taste-enter-3 {
+  animation: taste-blur-rise 560ms var(--taste-ease-enter) 200ms both;
+}
+
+.taste-enter-4 {
+  animation: taste-blur-rise 520ms var(--taste-ease-enter) 270ms both;
+}
+
+.taste-enter-media {
+  animation: taste-window-rise 850ms var(--taste-ease-enter) 240ms both;
+}
+
+/* Pill Buttons: 1px lift on hover, 1px sink + 0.985 scale on active */
+.taste-btn {
+  transition:
+    background-color 150ms var(--taste-ease),
+    border-color 150ms var(--taste-ease),
+    color 150ms var(--taste-ease),
+    box-shadow 180ms var(--taste-ease),
+    transform 150ms var(--taste-ease);
+}
+
+.taste-btn .taste-arrow {
+  transition: transform 160ms var(--taste-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .taste-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .taste-btn:hover .taste-arrow {
+    transform: translateX(3px);
+  }
+}
+
+.taste-btn:active {
+  transition-duration: 90ms;
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Linked Cards: 3px lift, stronger border, crisp shadow */
+.taste-card {
+  transition:
+    transform 200ms var(--taste-ease),
+    border-color 200ms var(--taste-ease),
+    box-shadow 220ms var(--taste-ease),
+    background-color 200ms var(--taste-ease);
+}
+
+.taste-card .taste-card-zoom {
+  transition: transform 520ms var(--taste-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .taste-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ui-primary);
+    box-shadow: 0 20px 36px -20px rgba(22, 91, 72, 0.28);
+  }
+
+  [data-color-scheme="dark"] .taste-card:hover {
+    box-shadow: 0 20px 36px -20px rgba(0, 0, 0, 0.65);
+  }
+
+  .taste-card:hover .taste-card-zoom {
+    transform: scale(1.03);
+  }
+}
+
+/* Nav & Footer drawn underline */
+.taste-nav-link {
+  position: relative;
+  transition: color 150ms var(--taste-ease);
+}
+
+.taste-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 150ms var(--taste-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .taste-nav-link:hover::after,
+  .taste-nav-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taste-orb-a,
+  .taste-orb-b,
+  .taste-horizon-sweep,
+  .taste-scan-beam,
+  .taste-pulse-ring,
+  .taste-panel-in,
+  .taste-enter-1,
+  .taste-enter-2,
+  .taste-enter-3,
+  .taste-enter-4,
+  .taste-enter-media {
+    animation: none !important;
+  }
+
+  .taste-btn,
+  .taste-btn .taste-arrow,
+  .taste-card,
+  .taste-card .taste-card-zoom,
+  .taste-nav-link::after {
+    transition-property: background-color, border-color, color, opacity !important;
+    transform: none !important;
   }
 }

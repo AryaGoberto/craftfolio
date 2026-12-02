@@ -67,31 +67,26 @@ export function LandingAuthActions() {
           <>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-md text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle text-[12.5px] font-medium transition-colors"
+              className="taste-nav-link inline-flex items-center gap-1.5 h-8 px-2.5 text-white/80 hover:text-white text-[13.5px] font-medium"
             >
               <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Dashboard</span>
+              <span className="hidden sm:inline">Dashboard</span>
             </Link>
             <Link
               href="/editor"
-              className="inline-flex items-center gap-1.5 h-8 px-3 sm:px-3.5 rounded-md bg-ui-primary text-white text-[12.5px] font-medium hover:bg-ui-primary-hover transition-colors"
+              className="taste-btn inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white text-[#0F2D23] text-[13px] font-semibold hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span>Buka Editor</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 taste-arrow" aria-hidden="true" />
             </Link>
-            <span
-              className="hidden sm:inline-block h-4 w-px bg-ui-border mx-0.5"
-              aria-hidden="true"
-            />
             <button
               type="button"
               onClick={() => void handleLogOut()}
               title="Keluar (Sign Out)"
               aria-label="Keluar"
-              className="inline-flex items-center gap-1 h-8 px-2 sm:px-2.5 rounded-md text-ui-text-secondary hover:text-ui-error hover:bg-ui-error-bg text-[12px] font-medium transition-colors"
+              className="inline-flex items-center gap-1 h-8 px-2 rounded-full text-white/75 hover:text-[#FCA5A5] hover:bg-white/10 text-[12.5px] font-medium transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Keluar</span>
             </button>
           </>
         ) : (
@@ -99,25 +94,28 @@ export function LandingAuthActions() {
             <button
               type="button"
               onClick={() => setAuthModalMode("signin")}
-              className="inline-flex items-center h-8 px-2.5 sm:px-3 rounded-md text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle text-[12.5px] font-medium transition-colors"
+              className="taste-nav-link inline-flex items-center h-8 px-2.5 text-white/80 hover:text-white text-[13.5px] font-medium"
             >
               Masuk
             </button>
             <Link
               href="/editor"
-              className="inline-flex items-center gap-1.5 h-8 px-3 sm:px-3.5 rounded-md bg-ui-primary text-white text-[12.5px] font-medium hover:bg-ui-primary-hover transition-colors"
+              className="taste-btn inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white text-[#0F2D23] text-[13px] font-semibold hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span>Buka Editor</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 taste-arrow" aria-hidden="true" />
             </Link>
-            <span
-              className="h-4 w-px bg-ui-border mx-0.5"
-              aria-hidden="true"
-            />
           </>
         )}
 
-        <ColorSchemeToggle />
+        <span
+          className="h-4 w-px bg-white/15 mx-0.5"
+          aria-hidden="true"
+        />
+
+        <div className="[&_button]:text-white/80 [&_button:hover]:text-white [&_button:hover]:bg-white/10">
+          <ColorSchemeToggle />
+        </div>
       </div>
 
       {authModalMode !== null && (
