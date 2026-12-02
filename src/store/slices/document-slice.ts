@@ -397,6 +397,15 @@ export function createDocumentSlice(
       return importedIds.length;
     },
 
+    restoreActiveDocumentSnapshot: (snapshot) => {
+      mutators.mutateActiveDoc((doc) => ({
+        ...structuredClone(snapshot),
+        id: doc.id,
+        userId: doc.userId,
+        createdAt: doc.createdAt,
+      }));
+    },
+
     exportResumeJson: (id) => {
       const { documents, activeDocumentId } = get();
       const targetId = id ?? activeDocumentId;

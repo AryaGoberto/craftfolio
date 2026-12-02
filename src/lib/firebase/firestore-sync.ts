@@ -4,12 +4,20 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  orderBy,
+  query,
   writeBatch,
   type DocumentReference,
 } from "firebase/firestore";
+import { generateId } from "@/lib/default-resume";
 import { getFirebaseDb } from "@/lib/firebase/firestore-client";
 import type { AuthUserProfile } from "@/lib/firebase/auth";
 import { ResumeDocumentSchema, type ResumeDocument } from "@/lib/schemas/resume";
+import {
+  buildResumeVersionPayload,
+  type ResumeVersionEntry,
+} from "@/lib/version-history";
 import {
   syncFileOrder,
   syncOpenTabs,
@@ -626,4 +634,121 @@ export async function deleteAllUserCloudData(
     deletedResumes: resumesSnap.size,
     deletedVersions,
   };
+}
+
+function normalizeVersionCreatedAt(raw: unknown): string {
+  if (typeof raw === "string" && raw.length > 0) {
+    return raw;
+  }
+  if (
+    typeof raw === "object" &&
+    raw !== null &&
+    "toDate" in raw &&
+    typeof (raw as { toDate?: unknown }).toDate === "function"
+  ) {
+    return (raw as { toDate: () => Date }).toDate().toISOString();
+  }
+  return new Date().toISOString();
+}
+
+export async function createResumeVersionSnapshot(
+  uid: string,
+  resume: ResumeDocument,
+  label?: string
+): Promise<ResumeVersionEntry> {
+  const db = getFirebaseDb();
+  if (!db) {
+    throw new Error("Cloud Firestore belum dikonfigurasi.");
+  }
+
+  const versionId = generateId("ver");
+  const payload = buildResumeVersionPayload({
+    versionId,
+    uid,
+    resume,
+    label,
+  });
+
+  await withFirestoreRetry(async () => {
+    const batch = writeBatch(db);
+    const resumeRef = doc(db, "users", uid, "resumes", payload.resumeId);
+    const versionRef = doc(
+      db,
+      "users",
+      uid,
+      "resumes",
+      payload.resumeId,
+      "versions",
+      payload.id
+    );
+
+    // Ensure parent resume document exists in the same atomic batch to satisfy `existsAfter` rule
+    batch.set(resumeRef, payload.snapshot);
+    batch.set(versionRef, payload);
+    await batch.commit();
+  });
+
+  return payload;
+}
+
+export async function listResumeVersions(
+  uid: string,
+  resumeId: string,
+  maxVersions = 30
+): Promise<ResumeVersionEntry[]> {
+  const db = getFirebaseDb();
+  if (!db) {
+    throw new Error("Cloud Firestore belum dikonfigurasi.");
+  }
+
+  const versionsCol = collection(db, "users", uid, "resumes", resumeId, "versions");
+  const versionsQuery = query(
+    versionsCol,
+    orderBy("createdAt", "desc"),
+    limit(maxVersions)
+  );
+
+  const snap = await withFirestoreRetry(() => getDocs(versionsQuery));
+  const entries: ResumeVersionEntry[] = [];
+
+  for (const docSnap of snap.docs) {
+    const data = docSnap.data() as Record<string, unknown>;
+    const parsedSnapshot = ResumeDocumentSchema.safeParse(data.snapshot);
+    if (!parsedSnapshot.success) continue;
+
+    entries.push({
+      id: typeof data.id === "string" ? data.id : docSnap.id,
+      resumeId: typeof data.resumeId === "string" ? data.resumeId : resumeId,
+      userId: typeof data.userId === "string" ? data.userId : uid,
+      createdAt: normalizeVersionCreatedAt(data.createdAt),
+      ...(typeof data.label === "string" && data.label.trim().length > 0
+        ? { label: data.label }
+        : {}),
+      snapshot: parsedSnapshot.data,
+    });
+  }
+
+  return entries;
+}
+
+export async function deleteResumeVersion(
+  uid: string,
+  resumeId: string,
+  versionId: string
+): Promise<void> {
+  const db = getFirebaseDb();
+  if (!db) {
+    throw new Error("Cloud Firestore belum dikonfigurasi.");
+  }
+
+  const versionRef = doc(
+    db,
+    "users",
+    uid,
+    "resumes",
+    resumeId,
+    "versions",
+    versionId
+  );
+  await withFirestoreRetry(() => deleteDoc(versionRef));
 }
