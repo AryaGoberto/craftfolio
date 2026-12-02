@@ -488,4 +488,353 @@ Dokumen ini adalah satu-satunya daftar tugas (*single source of truth* task list
 - [x] Semua tes lulus (`npm test`), build production bersih (`npm run build`)
 - [x] Aturan keamanan `firestore.rules` (`request.auth.uid == userId`) dan alur kelola CV dari `/dashboard` maupun `/editor` tersinkron mulus dengan Cloud Firestore
 - [x] **Task 11 (Issue #16): Overleaf-Grade `.tex` Generator & `pdflatex` PDF Compiler Engine (`feat/overleaf-latex-pdf`)** selesai diimplementasikan (`src/lib/latex-generator.ts`, `src/app/api/pdf/latex/route.ts`, `Dockerfile` TeX Live, fallback otomatis `@react-pdf/renderer` bebas bug overlap/section kosong, serta aksi **Export LaTeX `.tex`** di Editor & Dashboard)
-- [ ] Siap untuk peluncuran penuh atau penambahan ekstensi opsional (`.docx` export, halaman `/settings` hapus akun permanen, public share link, job tracker)
+- [x] Lanjut ke Phase 3B (Sisa Backlog Cloud & Ekspor) dan Phase 4 (AI Tailoring & Produktivitas Editor)
+
+---
+
+## Phase 3B: Penyempurnaan Cloud, Privasi & Ekosistem Lamaran
+
+### Task 12: Pengaturan Akun, Ekspor Massal & Hapus Akun Permanen (`/settings`) ✅
+**Branch:** `feat/settings-page`
+
+**Description:** Membangun halaman `/settings` untuk mengelola preferensi UI dan maskot Foldy, mengekspor seluruh dokumen CV pengguna sekaligus dalam satu bundel cadangan `.json`, meninjau ringkasan privasi data lokal vs Cloud Firestore, serta menyediakan alur penghapusan akun Firebase beserta seluruh dokumen `users/{uid}` di Cloud Firestore secara aman (termasuk *re-authentication* bila diminta Firebase Auth).
+
+**Acceptance criteria:**
+- [x] Halaman `src/app/settings/page.tsx` menyediakan kontrol tema (`ColorSchemeToggle`), pengaturan visibilitas Foldy (`full` / `quiet` / `hidden`), dan tombol **Export Semua CV (`.json`)**.
+- [x] Pengguna yang login dapat memicu **"Hapus Akun & Data Cloud Permanen"** dengan dialog konfirmasi eksplisit yang menghapus subkoleksi `resumes` (dan `versions`) di Firestore serta akun Firebase Auth dengan penanganan error `auth/requires-recent-login`.
+- [x] Tautan menuju `/settings` terakses rapi dari menu akun di `EditorTopBar.tsx` dan header `/dashboard`.
+
+**Verification:**
+- [x] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [x] Build succeeds: `npm run build`
+ 6fc- [ ] Manual check: Buka `/settings` dalam *Guest Mode* dan mode login; uji ekspor seluruh data `.json` serta ubah preferensi tampilan.
+
+**Dependencies:** Task 9, Task 10
+
+**Files likely touched:**
+- `src/app/settings/page.tsx`
+- `src/lib/firebase/auth.ts`
+- `src/lib/firebase/firestore-sync.ts`
+- `src/components/editor/EditorTopBar.tsx`
+- `src/app/dashboard/page.tsx`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 13: Version History & Snapshot Restore (`users/{uid}/resumes/{resumeId}/versions`)
+**Branch:** `feat/version-history`
+
+**Description:** Mengimplementasikan penyimpanan dan pemulihan riwayat versi dokumen CV di Cloud Firestore dengan memanfaatkan skema aturan keamanan subkoleksi `versions` yang sudah disiapkan di `firestore.rules`. Pengguna dapat membuat *snapshot* manual berlabel (misal *"Sebelum revisi untuk Gojek"*), meninjau daftar riwayat versi beserta ringkasan perbedaan dasar, dan memulihkan (*restore*) versi lama ke editor (dengan cadangan *snapshot* otomatis kondisi saat ini terlebih dahulu agar aman).
+
+**Acceptance criteria:**
+- [ ] `src/lib/firebase/firestore-sync.ts` menyediakan helper `createResumeVersionSnapshot`, `listResumeVersions`, dan validasi `ResumeDocumentSchema` saat membaca snapshot.
+- [ ] `src/components/editor/VersionHistoryModal.tsx` menampilkan daftar snapshot terurut terbaru, label catatan versi, ringkasan perubahan antar versi, dan tombol **Pulihkan Versi Ini**.
+- [ ] Unit test memverifikasi sanitasi payload snapshot dan alur pemulihan versi tanpa merusak `id` dan `userId` dokumen aktif.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Login, simpan 2 snapshot berlabel di editor, ubah beberapa bullet, lalu pulihkan snapshot pertama dari `VersionHistoryModal`.
+
+**Dependencies:** Task 9
+
+**Files likely touched:**
+- `src/lib/firebase/firestore-sync.ts`
+- `src/components/editor/VersionHistoryModal.tsx`
+- `src/components/editor/EditorTopBar.tsx`
+- `src/app/editor/page.tsx`
+- `src/lib/__tests__/version-history.test.ts`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 14: Ekspor Format `.docx` Single-Column ATS-Friendly
+**Branch:** `feat/docx-export`
+
+**Description:** Menambahkan kemampuan ekspor CV ke format Microsoft Word (`.docx`) menggunakan tata letak satu kolom bersih tanpa tabel layout maupun *text box* melayang, agar kompatibel bagi pelamar yang harus mengunggah CV berformat Word ke portal rekrutmen atau agensi headhunter.
+
+**Acceptance criteria:**
+- [ ] `src/lib/docx-generator.ts` mengonversi `ResumeDocument` (hanya *section*, *item*, dan *bullet* dengan `isVisible: true`) menjadi `Blob` `.docx` valid berstruktur satu kolom dengan hierarki heading dan hyperlink aktif.
+- [ ] Opsi **Export Word (`.docx`)** tersedia di menu ekspor `EditorTopBar.tsx` dan menu kartu `CvDocumentCard.tsx` (`/dashboard`) dengan dynamic import agar tidak membebani bundle awal `/editor`.
+- [ ] Unit test di `src/lib/__tests__/docx-generator.test.ts` memverifikasi file `.docx` hasil generasi dapat diekstrak kembali oleh `extractTextFromDocxBuffer` di `src/lib/cv-file-extractor.ts` dengan urutan linear yang benar.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Unduh `.docx` dari editor, buka di Microsoft Word / Google Docs / LibreOffice, dan pastikan tata letak rapi serta tidak ada item tersembunyi yang bocor.
+
+**Dependencies:** Task 8, Task 10
+
+**Files likely touched:**
+- `package.json`
+- `src/lib/docx-generator.ts`
+- `src/components/editor/EditorTopBar.tsx`
+- `src/components/dashboard/CvDocumentCard.tsx`
+- `src/lib/__tests__/docx-generator.test.ts`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 15: Shareable Public Link (`/share/[shareId]`)
+**Branch:** `feat/public-share`
+
+**Description:** Menyediakan fitur berbagi tautan publik baca-saja untuk CV yang sudah siap kirim. Karena dokumen di `users/{uid}/resumes` bersifat privat, publikasi membuat salinan terpisah di koleksi `publicShares/{shareId}` di Cloud Firestore lengkap dengan aturan keamanan ketat di `firestore.rules` (publik hanya bisa `get`, hanya pemilik `ownerUid` yang dapat membuat, memperbarui, atau mencabut tautan).
+
+**Acceptance criteria:**
+- [ ] `firestore.rules` menambahkan aturan untuk koleksi `publicShares/{shareId}` dengan validasi kepemilikan `ownerUid == request.auth.uid`, larangan `list` publik (hanya `get` by ID), dan validasi skema `ResumeDocument`.
+- [ ] `src/components/editor/ShareResumeModal.tsx` memungkinkan pengguna yang login mengaktifkan, menyalin URL `/share/[shareId]`, memperbarui snapshot publik ke versi terbaru, atau mencabut (*revoke*) tautan kapan saja.
+- [ ] Halaman `src/app/share/[shareId]/page.tsx` menampilkan CV di atas kertas `#FFFFFF` (*Paper Isolation Rule*) lengkap dengan tombol **Download PDF**, serta tampilan status sopan bila tautan dicabut atau tidak ditemukan.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Publikasikan CV, buka URL `/share/[shareId]` di mode Incognito, unduh PDF, lalu cabut tautan dan pastikan halaman publik langsung tidak tersedia.
+
+**Dependencies:** Task 9, Task 10
+
+**Files likely touched:**
+- `firestore.rules`
+- `src/lib/firebase/public-share.ts`
+- `src/components/editor/ShareResumeModal.tsx`
+- `src/app/share/[shareId]/page.tsx`
+- `src/components/editor/EditorTopBar.tsx`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 16: Job Application Tracker Terintegrasi Versi CV (`/tracker`)
+**Branch:** `feat/job-tracker`
+
+**Description:** Membangun halaman `/tracker` agar pengguna yang login dapat mencatat lamaran pekerjaan (Perusahaan, Posisi, Tautan lowongan, Tanggal lamar, Status: `draft` | `applied` | `interview` | `offer` | `rejected`, dan Catatan) yang tertaut langsung ke `resumeId` CV versi spesifik yang dikirim, sehingga pengguna tidak pernah bingung versi CV mana yang dipakai saat dipanggil wawancara.
+
+**Acceptance criteria:**
+- [ ] `src/lib/schemas/job-application.ts` dan `firestore.rules` mendefinisikan skema serta aturan isolasi pemilik untuk subkoleksi `users/{userId}/jobApplications/{appId}`.
+- [ ] `src/app/tracker/page.tsx` menampilkan daftar/tabel lamaran dengan filter status, tambah/edit/hapus lamaran, tautan cepat membuka CV terkait di `/editor`, serta ringkasan statistik sederhana.
+- [ ] Unit test memvalidasi skema Zod lamaran kerja dan pemetaan label status di `src/lib/__tests__/job-tracker.test.ts`.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Tambah 2 catatan lamaran di `/tracker` dengan versi CV berbeda, ubah status ke *Interview*, refresh halaman, dan pastikan data tersinkron di Firestore.
+
+**Dependencies:** Task 9, Task 10
+
+**Files likely touched:**
+- `firestore.rules`
+- `src/lib/schemas/job-application.ts`
+- `src/lib/firebase/job-tracker.ts`
+- `src/app/tracker/page.tsx`
+- `src/lib/__tests__/job-tracker.test.ts`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+## Checkpoint 4: After Tasks 12–16 (Phase 3B Complete)
+- [ ] Seluruh unit test lulus (`npm test`), tipe & lint bersih (`npx tsc --noEmit && npm run lint`), dan build sukses (`npm run build`)
+- [ ] Aturan keamanan `firestore.rules` (`versions`, `publicShares`, `jobApplications`) terverifikasi aman dan terisolasi per pemilik
+- [ ] Ekspor `.docx`, Version History, `/settings`, `/share/[shareId]`, dan `/tracker` berjalan mulus tanpa mengganggu *Guest Mode*
+
+---
+
+## Phase 4: AI Tailoring Lanjutan, Produktivitas Editor & Tipografi
+
+### Task 17: Inline Bold Ringan (`**teks**`) di HTML Preview, `@react-pdf/renderer` & LaTeX
+**Branch:** `feat/inline-bold-bullets`
+
+**Description:** Menambahkan parser token inline ringan (`**teks tebal**`) pada teks *bullet point* agar pengguna dapat menyorot angka metrik atau pencapaian kunci tanpa mengorbankan kebersihan skema string polos dan kompatibilitas ATS. Token diterjemahkan seragam di HTML Preview, PDF `@react-pdf/renderer`, generator LaTeX (`\textbf{...}`), dan diekstrak kembali sebagai teks polos pada ATS X-Ray serta linter.
+
+**Acceptance criteria:**
+- [ ] `src/lib/inline-markdown.ts` menyediakan fungsi murni `parseInlineBoldSegments(text)` dan `stripInlineBoldSyntax(text)` yang aman terhadap penulisan bintang tunggal (misal `C++` atau `4*5`).
+- [ ] `ResumeHtmlRenderer.tsx`, `PdfDocument.tsx`, dan `latex-generator.ts` merender segmen bold secara konsisten (termasuk escaping LaTeX yang aman di dalam `\textbf{}`).
+- [ ] `ats-linter.ts` dan `extractLinearResumeText` menghitung panjang karakter dan kata dari teks polos tanpa karakter `**`.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Tulis bullet `"Meningkatkan retensi sebesar **28%** dalam **3 bulan**"` dan verifikasi tampil tebal di Live Preview, PDF `@react-pdf/renderer`, serta PDF `pdflatex`.
+
+**Dependencies:** Task 2, Task 11
+
+**Files likely touched:**
+- `src/lib/inline-markdown.ts`
+- `src/components/preview/ResumeHtmlRenderer.tsx`
+- `src/components/pdf/PdfDocument.tsx`
+- `src/lib/latex-generator.ts`
+- `src/lib/__tests__/inline-markdown.test.ts`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 18: Bank Kata Kerja Aktif (ID/EN) & Deteksi Frasa Pasif Deterministik
+**Branch:** `feat/action-verb-library`
+
+**Description:** Menambahkan pustaka kata kerja aktif terkurasi dalam bahasa Indonesia dan Inggris (dikelompokkan per kategori: *Kepemimpinan, Teknis, Analitis, Pencapaian, Komunikasi*) langsung di `BulletListEditor.tsx` sehingga pengguna bisa menyisipkan/mengganti awal kalimat dengan 1 klik tanpa kuota AI, serta menambahkan aturan deterministik di `ats-linter.ts` untuk mendeteksi frasa pasif atau klise (*"Bertanggung jawab atas"*, *"Membantu"*, *"Responsible for"*, *"Duties included"*).
+
+**Acceptance criteria:**
+- [ ] `src/lib/action-verbs.ts` menyimpan daftar kata kerja aktif `id` & `en` berdasarkan kategori beserta contoh pola penggunaan ringkas.
+- [ ] `BulletListEditor.tsx` menyediakan popover ringan **"Kata Kerja Aktif"** per item/editor yang menyisipkan atau mengganti kata pembuka bullet yang dipilih (tetap kompatibel dengan Undo/Redo).
+- [ ] `ats-linter.ts` menambahkan rule `weak-passive-phrase` berstatus `review` dengan unit test di `src/lib/__tests__/ats-linter.test.ts`.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Ketik bullet `"Bertanggung jawab atas pengelolaan database"`, pastikan ATS Checker menandainya untuk ditinjau, lalu ganti kata pembukanya lewat popover Bank Kata Kerja Aktif.
+
+**Dependencies:** Task 3
+
+**Files likely touched:**
+- `src/lib/action-verbs.ts`
+- `src/lib/ats-linter.ts`
+- `src/components/editor/BulletListEditor.tsx`
+- `src/lib/__tests__/ats-linter.test.ts`
+
+**Estimated scope:** Small (3-4 files)
+
+---
+
+### Task 19: Perluasan JD Keyword Matcher untuk Bidang Non-Tech & Custom Keywords
+**Branch:** `feat/jd-matcher-non-tech`
+
+**Description:** Memperluas engine `src/lib/jd-matcher.ts` agar tidak hanya akurat untuk peran *Software/Data*, tetapi juga mendukung kategori lowongan non-tech (Finance/Accounting, HR/Recruitment, Marketing/Growth, Legal/Compliance, Operations/Supply Chain, Product/Project Management) serta mendukung input atau ekstraksi kata kunci kustom dari JD secara deterministik di browser.
+
+**Acceptance criteria:**
+- [ ] `SKILL_CATALOG` di `src/lib/jd-matcher.ts` diperluas dengan istilah & sinonim lintas domain non-tech (ID & EN) tanpa menimbulkan false positive pada kata umum.
+- [ ] `JdMatcherModal.tsx` mendukung penambahan kata kunci target manual (*custom keyword chips*) oleh pengguna di luar deteksi otomatis katalog.
+- [ ] `src/lib/__tests__/jd-matcher.test.ts` menguji pencocokan JD non-tech (misal *Financial Modeling*, *Recruitment*, *SEO/SEM*) dan custom keywords.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Tempelkan JD posisi *Finance Analyst* dan *Digital Marketing* di `JdMatcherModal`, lalu pastikan kata kunci domain terdeteksi akurat.
+
+**Dependencies:** Task 5
+
+**Files likely touched:**
+- `src/lib/jd-matcher.ts`
+- `src/components/editor/JdMatcherModal.tsx`
+- `src/lib/__tests__/jd-matcher.test.ts`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+### Task 20: AI Cover Letter / Email Lamaran Generator (`/api/ai/cover-letter`)
+**Branch:** `feat/ai-cover-letter`
+
+**Description:** Membangun endpoint dan modal generator surat lamaran (*Cover Letter*) serta body email lamaran singkat berbasis Gemini AI yang memadukan fakta dari `ResumeDocument` aktif dengan teks *Job Description*. Tetap dilindungi autentikasi Firebase, `verifySameOriginRequest`, sistem kuota harian AI (`quota.ts`), dan *factuality guardrails* ketat agar draf surat tidak pernah mengklaim pengalaman yang tidak ada di CV.
+
+**Acceptance criteria:**
+- [ ] `src/lib/ai/cover-letter.ts` dan `src/app/api/ai/cover-letter/route.ts` memvalidasi input via Zod, mengecek `auth-guard` + `executeWithAiQuota`, serta menghasilkan variasi formal surat lamaran & email singkat (`id` / `en`) via `Output.object`.
+- [ ] Guardrail otomatis mendeteksi angka/metrik baru yang tidak muncul di fakta CV (`inventedMetricsDetected`) dan menampilkan label peringatan peninjauan di UI.
+- [ ] `src/components/editor/CoverLetterModal.tsx` memungkinkan edit teks hasil draf, salin ke clipboard dalam 1 klik, dan ekspor PDF ringkas dengan header kontak yang selaras dengan CV aktif.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Login, masukkan teks JD di `CoverLetterModal`, generate draf email lamaran berbahasa Indonesia, tinjau keakuratan fakta CV, dan salin teks.
+
+**Dependencies:** Task 7, Task 9
+
+**Files likely touched:**
+- `src/lib/ai/cover-letter.ts`
+- `src/app/api/ai/cover-letter/route.ts`
+- `src/components/editor/CoverLetterModal.tsx`
+- `src/components/editor/EditorTopBar.tsx`
+- `src/lib/__tests__/ai-cover-letter.test.ts`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 21: AI Tailoring Advisor per Lowongan (`/api/ai/tailor-advisor`)
+**Branch:** `feat/ai-tailor-advisor`
+
+**Description:** Menghubungkan kemampuan *Master Profile* (`isVisible` pada item/bullet & `sectionOrder`) dengan analisis kecerdasan AI terhadap *Job Description*. Ketika pengguna menempelkan JD, advisor menyarankan item/bullet mana yang sebaiknya dinyalakan atau disembunyikan serta urutan section paling relevan untuk lowongan tersebut, dengan pratinjau perubahan yang hanya diterapkan setelah konfirmasi eksplisit pengguna.
+
+**Acceptance criteria:**
+- [ ] `src/lib/ai/tailor-advisor.ts` dan `src/app/api/ai/tailor-advisor/route.ts` menerima ringkasan struktur item `ResumeDocument` (beserta ID item/bullet) + teks JD dan mengembalikan daftar rekomendasi `show` / `hide` / `reorder` beserta alasan singkat.
+- [ ] UI di `JdMatcherModal.tsx` menampilkan kartu rekomendasi tailoring AI dengan tombol **"Terapkan Pilihan"** yang mengubah visibilitas/urutan lewat action `useResumeStore` (dapat di-Undo `Ctrl+Z`).
+- [ ] Unit test memverifikasi validasi ID item agar respons AI tidak pernah merujuk ID fiktif atau memodifikasi teks isi CV secara diam-diam.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Jalankan AI Tailoring Advisor dengan JD spesifik pada CV yang memiliki 4+ proyek/pengalaman, tinjau rekomendasi hide/show, lalu klik terapkan dan verifikasi Undo bekerja.
+
+**Dependencies:** Task 5, Task 7, Task 9
+
+**Files likely touched:**
+- `src/lib/ai/tailor-advisor.ts`
+- `src/app/api/ai/tailor-advisor/route.ts`
+- `src/components/editor/JdMatcherModal.tsx`
+- `src/lib/__tests__/ai-tailor-advisor.test.ts`
+
+**Estimated scope:** Medium (4 files)
+
+---
+
+### Task 22: Click-to-Jump (Live Preview ↔ Form Editor) & One-Page Fit Helper
+**Branch:** `feat/preview-jump-fit-helper`
+
+**Description:** Meningkatkan kecepatan navigasi dan pengendalian jumlah halaman pada CV panjang. Pengguna dapat mengklik *section* atau item di Live Preview untuk langsung membuka dan menggulir panel editor ke input terkait, serta memanfaatkan asisten deterministik *One-Page Fit Helper* ketika CV meluber tipis ke halaman berikutnya guna mengetahui bullet mana yang melewati 2 baris atau item mana yang memakan ruang berlebih.
+
+**Acceptance criteria:**
+- [ ] `ResumeHtmlRenderer.tsx` menerima callback opsional `onSelectTarget(sectionKey, itemId?)` (hanya aktif di `/editor`, tetap non-interaktif pada thumbnail `/dashboard`, `/templates`, dan `/share`).
+- [ ] Mengklik section/item di `PreviewPanel.tsx` otomatis mengaktifkan section di `EditorPanel.tsx`, membuka kartu item bila terlipat, dan memberi sorotan fokus sementara (`ui-focus`).
+- [ ] `src/lib/page-fit-helper.ts` menghitung daftar kandidat penyesuaian (bullet terpanjang > 2 baris, kepadatan spasi, item paling tua) saat terjadi *page overflow*, lengkap dengan tombol aksi cepat dan unit test.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Klik item pengalaman ke-2 di Live Preview dan pastikan form editor menggulir ke item tersebut; tambahkan teks hingga meluber 3 baris ke halaman 2 lalu cek saran *One-Page Fit Helper*.
+
+**Dependencies:** Task 1
+
+**Files likely touched:**
+- `src/lib/page-fit-helper.ts`
+- `src/components/preview/ResumeHtmlRenderer.tsx`
+- `src/components/preview/PreviewPanel.tsx`
+- `src/components/editor/EditorPanel.tsx`
+- `src/lib/__tests__/page-fit-helper.test.ts`
+
+**Estimated scope:** Medium (4-5 files)
+
+---
+
+### Task 23: Command Palette (`Cmd/Ctrl + K`) untuk Navigasi & Aksi Cepat Editor
+**Branch:** `feat/command-palette`
+
+**Description:** Menghadirkan *Command Palette* aksesibel berbasis keyboard (`Cmd/Ctrl + K`) di `/editor` untuk melengkapi konsep workspace bergaya IDE. Pengguna dapat mencari dan mengeksekusi aksi cepat—seperti berpindah dokumen CV, melompat ke *section*, mengganti tema Light/Dark, menyalakan mode ATS X-Ray, membuka ATS Checker / JD Matcher / Cover Letter, atau mengunduh PDF/LaTeX—tanpa melepas tangan dari keyboard.
+
+**Acceptance criteria:**
+- [ ] `src/components/editor/CommandPaletteModal.tsx` terbuka dengan shortcut `Cmd/Ctrl + K`, mendukung navigasi panah atas/bawah, `Enter` untuk eksekusi, dan `Escape` untuk menutup (serta atribut ARIA dialog/listbox aksesibel).
+- [ ] Daftar perintah mencakup navigasi dokumen aktif di `useResumeStore`, lompat ke seluruh section (termasuk *Custom Sections*), toggle sidebar File Tree, mode Preview/ATS X-Ray, dan aksi ekspor.
+- [ ] Shortcut tidak membajak input jika browser sedang memproses IME composition dan tetap aman bagi pengguna screen reader.
+
+**Verification:**
+- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Tekan `Cmd/Ctrl + K` di `/editor`, ketik `"xray"` atau nama dokumen CV lain, tekan `Enter`, dan pastikan aksi langsung berjalan.
+
+**Dependencies:** Task 6, Task 22
+
+**Files likely touched:**
+- `src/components/editor/CommandPaletteModal.tsx`
+- `src/components/editor/EditorTopBar.tsx`
+- `src/app/editor/page.tsx`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+## Checkpoint 5: After Tasks 17–23 (Phase 4 Complete)
+- [ ] Seluruh unit test lulus (`npm test`), tipe & lint bersih (`npx tsc --noEmit && npm run lint`), dan build production sukses (`npm run build`)
+- [ ] Fitur AI baru (`Cover Letter` & `Tailor Advisor`) mematuhi *factuality guardrails*, auth guard, dan kuota harian tanpa merusak *Guest Mode*
+- [ ] Format `**teks**` terender konsisten di HTML Preview, `@react-pdf/renderer`, dan `pdflatex` dengan teks PDF tetap 100% *selectable* & bebas artefak ATS
+- [ ] Review akhir UX keyboard (`Cmd/Ctrl + K`, Click-to-Jump, Action Verb Library) serta kepatuhan tema *Warm Forest Sage* Light & Dark Mode

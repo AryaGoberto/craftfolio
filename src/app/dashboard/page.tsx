@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
+  AlertCircle,
   ArrowRight,
   Cloud,
   Eye,
@@ -14,6 +15,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Settings,
   Sparkles,
   Upload,
 } from "lucide-react";
@@ -68,6 +70,7 @@ export default function DashboardPage() {
   const authUser = useResumeStore((s) => s.authUser);
   const authLoading = useResumeStore((s) => s.authLoading);
   const cloudSyncStatus = useResumeStore((s) => s.cloudSyncStatus);
+  const cloudSyncError = useResumeStore((s) => s.cloudSyncError);
   const triggerManualSync = useResumeStore((s) => s.triggerManualSync);
   const documents = useResumeStore((s) => s.documents);
   const fileOrder = useResumeStore((s) => s.fileOrder);
@@ -173,10 +176,21 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={triggerManualSync}
-                title="Klik untuk sinkronkan ulang ke Cloud Firestore"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-ui-panel border border-ui-border hover:bg-ui-subtle text-[11px] text-ui-text-secondary transition-colors"
+                title={
+                  cloudSyncError ||
+                  "Klik untuk sinkronkan ulang ke Cloud Firestore"
+                }
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] transition-colors ${
+                  cloudSyncStatus === "error"
+                    ? "bg-ui-error-bg border-ui-error-border text-ui-error-text hover:opacity-90"
+                    : "bg-ui-panel border-ui-border hover:bg-ui-subtle text-ui-text-secondary"
+                }`}
               >
-                <Cloud className="w-3.5 h-3.5 text-ui-link" />
+                {cloudSyncStatus === "error" ? (
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Cloud className="w-3.5 h-3.5 text-ui-link" aria-hidden="true" />
+                )}
                 <span>
                   {cloudSyncStatus === "syncing"
                     ? "Menyinkronkan..."
@@ -184,7 +198,12 @@ export default function DashboardPage() {
                       ? "Sync gagal · Coba lagi"
                       : "Tersinkron Cloud"}
                 </span>
-                <RefreshCw className="w-3 h-3 opacity-60" />
+                <RefreshCw
+                  className={`w-3 h-3 ${
+                    cloudSyncStatus === "syncing" ? "animate-spin" : "opacity-60"
+                  }`}
+                  aria-hidden="true"
+                />
               </button>
             )}
           </div>
@@ -205,6 +224,15 @@ export default function DashboardPage() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <span className="h-4 w-px bg-ui-border mx-0.5" aria-hidden="true" />
+            <Link
+              href="/settings"
+              title="Pengaturan & Privasi"
+              aria-label="Pengaturan & Privasi"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle text-[12px] font-medium transition-colors"
+            >
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Pengaturan</span>
+            </Link>
             {authUser && (
               <button
                 type="button"
@@ -235,6 +263,37 @@ export default function DashboardPage() {
           />
         ) : (
           <div className="space-y-6">
+            {cloudSyncStatus === "error" && (
+              <div
+                role="alert"
+                className="rounded-lg bg-ui-error-bg border border-ui-error-border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-ui-error-text"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <AlertCircle
+                    className="w-4 h-4 mt-0.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div className="text-[12px] min-w-0">
+                    <p className="font-semibold">
+                      Sinkronisasi Cloud Firestore gagal
+                    </p>
+                    <p className="mt-0.5 opacity-95 break-words">
+                      {cloudSyncError ||
+                        "Terjadi kendala saat menyinkronkan data dengan Cloud Firestore."}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={triggerManualSync}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-ui-card border border-ui-error-border text-[12px] font-medium text-ui-error-text hover:bg-ui-subtle transition-colors shrink-0 self-start sm:self-center"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  Coba Sinkronkan Lagi
+                </button>
+              </div>
+            )}
+
             {/* Dashboard Title & Primary Actions */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>

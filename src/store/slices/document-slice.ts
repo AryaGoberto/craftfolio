@@ -349,6 +349,54 @@ export function createDocumentSlice(
       }
     },
 
+    importBackupDocuments: (docs) => {
+      if (docs.length === 0) return 0;
+
+      const now = new Date().toISOString();
+      const importedEntries: Array<[string, ResumeDocument]> = [];
+      const importedIds: string[] = [];
+
+      for (const sourceDoc of docs) {
+        const newId = generateId("cv");
+        const copy: ResumeDocument = {
+          ...structuredClone(sourceDoc),
+          id: newId,
+          schemaVersion: 1,
+          updatedAt: now,
+        };
+        delete copy.userId;
+        importedEntries.push([newId, copy]);
+        importedIds.push(newId);
+      }
+
+      const firstNewId = importedIds[0];
+      set((state) => {
+        const nextDocs = {
+          ...state.documents,
+          ...Object.fromEntries(importedEntries),
+        };
+        const currentOrder = syncFileOrder(state.fileOrder, state.documents);
+        const currentTabs = syncOpenTabs(
+          state.openTabIds,
+          state.documents,
+          state.activeDocumentId
+        );
+        const nextTabs = currentTabs.includes(firstNewId)
+          ? currentTabs
+          : [...currentTabs, firstNewId];
+
+        return {
+          documents: nextDocs,
+          activeDocumentId: firstNewId,
+          fileOrder: [...currentOrder, ...importedIds],
+          openTabIds: nextTabs,
+          activeSection: "basics",
+        };
+      });
+      mutators.scheduleSaved();
+      return importedIds.length;
+    },
+
     exportResumeJson: (id) => {
       const { documents, activeDocumentId } = get();
       const targetId = id ?? activeDocumentId;

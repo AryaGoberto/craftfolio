@@ -1,6 +1,10 @@
 import {
+  EmailAuthProvider,
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -94,6 +98,63 @@ export async function getCurrentUserIdToken(): Promise<string | null> {
   return user.getIdToken();
 }
 
+export type AuthProviderKind = "google" | "password";
+
+/** Mendeteksi metode login yang terhubung pada akun Firebase Auth saat ini. */
+export function getCurrentUserAuthProviders(): AuthProviderKind[] {
+  const auth = getFirebaseAuth();
+  const user = auth?.currentUser;
+  if (!user) return [];
+
+  const providers: AuthProviderKind[] = [];
+  for (const info of user.providerData) {
+    if (info.providerId === "google.com" && !providers.includes("google")) {
+      providers.push("google");
+    } else if (
+      info.providerId === "password" &&
+      !providers.includes("password")
+    ) {
+      providers.push("password");
+    }
+  }
+  return providers;
+}
+
+/** Re-autentikasi via popup Google sebelum aksi sensitif (hapus akun). */
+export async function reauthenticateWithGoogle(): Promise<void> {
+  const auth = requireAuth();
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("Sesi login tidak ditemukan. Silakan masuk kembali.");
+  }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  await reauthenticateWithPopup(user, provider);
+}
+
+/** Re-autentikasi via Email & Password sebelum aksi sensitif (hapus akun). */
+export async function reauthenticateWithPassword(
+  password: string
+): Promise<void> {
+  const auth = requireAuth();
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    throw new Error("Akun email tidak ditemukan. Silakan masuk kembali.");
+  }
+  const credential = EmailAuthProvider.credential(user.email, password);
+  await reauthenticateWithCredential(user, credential);
+}
+
+/** Menghapus akun Firebase Auth saat ini secara permanen. */
+export async function deleteCurrentAuthAccount(): Promise<void> {
+  const auth = requireAuth();
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("Sesi login tidak ditemukan. Silakan masuk kembali.");
+  }
+  await deleteUser(user);
+}
+
 export function mapFirebaseAuthError(error: unknown): string {
   const code =
     typeof error === "object" &&
@@ -127,6 +188,10 @@ export function mapFirebaseAuthError(error: unknown): string {
       return "Metode login ini belum diaktifkan di Firebase Console (Authentication → Sign-in method).";
     case "auth/unauthorized-domain":
       return "Domain ini belum terdaftar di Authorized Domains pada Firebase Console.";
+    case "auth/requires-recent-login":
+      return "Demi keamanan, verifikasi ulang identitas Anda terlebih dahulu sebelum menghapus akun.";
+    case "auth/user-mismatch":
+      return "Akun Google yang dipilih tidak cocok dengan akun yang sedang masuk. Pilih akun yang sama.";
     default:
       if (error instanceof Error && error.message) {
         return error.message;

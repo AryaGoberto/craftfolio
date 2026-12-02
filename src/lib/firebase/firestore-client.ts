@@ -19,6 +19,7 @@ export function getFirebaseDb(): Firestore | null {
   try {
     cachedDb = initializeFirestore(app, {
       ignoreUndefinedProperties: true,
+      experimentalAutoDetectLongPolling: true,
     });
   } catch {
     // Firestore may already be initialized during HMR / Fast Refresh

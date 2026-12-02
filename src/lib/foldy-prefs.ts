@@ -118,6 +118,18 @@ export function recordFoldyMilestone(
   });
 }
 
+export function resetFoldyPrefs(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(FOLDY_PREFS_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+  cachedRaw = null;
+  cachedSnapshot = DEFAULT_FOLDY_PREFS;
+  window.dispatchEvent(new Event(FOLDY_PREFS_CHANGE_EVENT));
+}
+
 function subscribeFoldyPrefs(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const handleStorage = (e: StorageEvent) => {
