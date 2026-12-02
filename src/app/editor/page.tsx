@@ -80,6 +80,14 @@ const AuthModal = dynamic(
   { ssr: false }
 );
 
+const VersionHistoryModal = dynamic(
+  () =>
+    import("@/components/editor/VersionHistoryModal").then(
+      (mod) => mod.VersionHistoryModal
+    ),
+  { ssr: false }
+);
+
 export default function EditorPage() {
   const hasHydrated = useResumeStore((s) => s.hasHydrated);
   const documents = useResumeStore((s) => s.documents);
@@ -105,6 +113,7 @@ export default function EditorPage() {
   const [atsModalOpen, setAtsModalOpen] = useState(false);
   const [jdModalOpen, setJdModalOpen] = useState(false);
   const [importCvModalOpen, setImportCvModalOpen] = useState(false);
+  const [versionHistoryModalOpen, setVersionHistoryModalOpen] = useState(false);
   const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
 
   const foldyPrefs = useFoldyPrefs();
@@ -389,6 +398,7 @@ export default function EditorPage() {
         onOpenJdModal={() => setJdModalOpen(true)}
         onOpenAuthModal={() => openAuthModal()}
         onOpenImportCvModal={() => setImportCvModalOpen(true)}
+        onOpenVersionHistoryModal={() => setVersionHistoryModalOpen(true)}
       />
 
       {!authLoading && !authUser && !guestBannerDismissed && (
@@ -517,6 +527,19 @@ export default function EditorPage() {
         <CvImportModal
           open={importCvModalOpen}
           onClose={() => setImportCvModalOpen(false)}
+        />
+      )}
+
+      {versionHistoryModalOpen && (
+        <VersionHistoryModal
+          open={versionHistoryModalOpen}
+          onClose={() => setVersionHistoryModalOpen(false)}
+          doc={doc}
+          onOpenAuthModal={() =>
+            openAuthModal(
+              "Masuk atau daftar akun gratis untuk menyimpan dan memulihkan riwayat versi CV Anda di Cloud."
+            )
+          }
         />
       )}
 

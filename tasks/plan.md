@@ -89,7 +89,7 @@ Detail lengkap setiap task beserta *acceptance criteria*, *verification*, *depen
 
 ### Phase 3B: Penyempurnaan Cloud, Privasi & Ekosistem Lamaran
 - [x] Task 12: Pengaturan Akun, Ekspor Massal & Hapus Akun Permanen (`/settings`)
-- [ ] Task 13: Version History & Snapshot Restore (`users/{uid}/resumes/{resumeId}/versions`)
+- [x] Task 13: Version History & Snapshot Restore (`users/{uid}/resumes/{resumeId}/versions`)
 - [ ] Task 14: Ekspor Format `.docx` Single-Column ATS-Friendly
 - [ ] Task 15: Shareable Public Link (`/share/[shareId]`)
 - [ ] Task 16: Job Application Tracker Terintegrasi Versi CV (`/tracker`)

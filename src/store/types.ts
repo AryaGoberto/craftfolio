@@ -43,6 +43,7 @@ export interface DocumentSliceActions {
   addParsedDocument: (doc: ResumeDocument) => void;
   importResumeJson: (rawJson: string) => { ok: boolean; error?: string };
   importBackupDocuments: (docs: ResumeDocument[]) => number;
+  restoreActiveDocumentSnapshot: (snapshot: ResumeDocument) => void;
   exportResumeJson: (id?: string) => string;
 }
 

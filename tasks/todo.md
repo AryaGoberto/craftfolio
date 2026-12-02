@@ -522,19 +522,19 @@ Dokumen ini adalah satu-satunya daftar tugas (*single source of truth* task list
 
 ---
 
-### Task 13: Version History & Snapshot Restore (`users/{uid}/resumes/{resumeId}/versions`)
+### Task 13: Version History & Snapshot Restore (`users/{uid}/resumes/{resumeId}/versions`) ✅
 **Branch:** `feat/version-history`
 
 **Description:** Mengimplementasikan penyimpanan dan pemulihan riwayat versi dokumen CV di Cloud Firestore dengan memanfaatkan skema aturan keamanan subkoleksi `versions` yang sudah disiapkan di `firestore.rules`. Pengguna dapat membuat *snapshot* manual berlabel (misal *"Sebelum revisi untuk Gojek"*), meninjau daftar riwayat versi beserta ringkasan perbedaan dasar, dan memulihkan (*restore*) versi lama ke editor (dengan cadangan *snapshot* otomatis kondisi saat ini terlebih dahulu agar aman).
 
 **Acceptance criteria:**
-- [ ] `src/lib/firebase/firestore-sync.ts` menyediakan helper `createResumeVersionSnapshot`, `listResumeVersions`, dan validasi `ResumeDocumentSchema` saat membaca snapshot.
-- [ ] `src/components/editor/VersionHistoryModal.tsx` menampilkan daftar snapshot terurut terbaru, label catatan versi, ringkasan perubahan antar versi, dan tombol **Pulihkan Versi Ini**.
-- [ ] Unit test memverifikasi sanitasi payload snapshot dan alur pemulihan versi tanpa merusak `id` dan `userId` dokumen aktif.
+- [x] `src/lib/firebase/firestore-sync.ts` menyediakan helper `createResumeVersionSnapshot`, `listResumeVersions`, dan validasi `ResumeDocumentSchema` saat membaca snapshot.
+- [x] `src/components/editor/VersionHistoryModal.tsx` menampilkan daftar snapshot terurut terbaru, label catatan versi, ringkasan perubahan antar versi, dan tombol **Pulihkan Versi Ini**.
+- [x] Unit test memverifikasi sanitasi payload snapshot dan alur pemulihan versi tanpa merusak `id` dan `userId` dokumen aktif.
 
 **Verification:**
-- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
-- [ ] Build succeeds: `npm run build`
+- [x] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [x] Build succeeds: `npm run build`
 - [ ] Manual check: Login, simpan 2 snapshot berlabel di editor, ubah beberapa bullet, lalu pulihkan snapshot pertama dari `VersionHistoryModal`.
 
 **Dependencies:** Task 9

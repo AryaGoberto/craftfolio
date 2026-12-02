@@ -13,6 +13,7 @@ import {
   FileCode2,
   FileJson,
   FileUp,
+  History,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -88,6 +89,7 @@ interface EditorTopBarProps {
   onOpenJdModal: () => void;
   onOpenAuthModal: () => void;
   onOpenImportCvModal?: () => void;
+  onOpenVersionHistoryModal?: () => void;
 }
 
 export function EditorTopBar({
@@ -99,6 +101,7 @@ export function EditorTopBar({
   onOpenJdModal,
   onOpenAuthModal,
   onOpenImportCvModal,
+  onOpenVersionHistoryModal,
 }: EditorTopBarProps) {
   const foldyPrefs = useFoldyPrefs();
   const doc = useResumeStore((s) => s.documents[s.activeDocumentId]);
@@ -567,6 +570,19 @@ export function EditorTopBar({
                 <Upload className="w-3.5 h-3.5 text-ui-text-secondary" />
                 Import File .json
               </button>
+              {onOpenVersionHistoryModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    onOpenVersionHistoryModal();
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
+                >
+                  <History className="w-3.5 h-3.5 text-ui-text-secondary" />
+                  Riwayat Versi
+                </button>
+              )}
               {onOpenImportCvModal && (
                 <button
                   type="button"
