@@ -106,8 +106,9 @@ Dokumen ini merangkum seluruh fitur **Craftfolio** berdasarkan [PRD.md](./PRD.md
 - [x] **Dashboard Multi-CV Pengguna (`/dashboard`)** — *Branch: `feat/user-cv-dashboard`*
   - **Penjelasan:** Halaman dashboard untuk pengguna yang sudah login guna mengelola seluruh CV yang sedang dibuat maupun draf dalam bentuk **kartu visual** (pratinjau kertas A4 mini, status otomatis *Siap / Draf*, pencarian & filter), dilengkapi tombol **Download PDF langsung tanpa masuk editor** serta menu aksi **`⋮`** (*Buka di Editor, Rename, Duplikasi, Download PDF, Export `.json`, Hapus*).
   - **File:** `src/app/dashboard/page.tsx`, `src/components/dashboard/CvDocumentCard.tsx`, `src/components/dashboard/DashboardStates.tsx`, `src/lib/pdf-download.tsx`, `src/lib/dashboard-utils.ts`, `src/lib/__tests__/dashboard-utils.test.ts`
-- [ ] **Version History & Snapshot Restore** — *Branch: `feat/version-history`*
-  - **Penjelasan:** Memanfaatkan subkoleksi `versions` di `firestore.rules` (`users/{uid}/resumes/{resumeId}/versions/{versionId}`) untuk menyimpan checkpoint manual berlabel, melihat pratinjau/perbandingan versi sebelumnya, dan melakukan *restore* 1 klik.
+- [x] **Version History & Snapshot Restore** — *Branch: `feat/version-history`*
+  - **Penjelasan:** Memanfaatkan subkoleksi `versions` di `firestore.rules` (`users/{uid}/resumes/{resumeId}/versions/{versionId}`) untuk menyimpan checkpoint manual berlabel, melihat ringkasan perubahan antar versi, dan melakukan *restore* 1 klik (disertai cadangan otomatis sebelum restore & dukungan Undo `Ctrl+Z`).
+  - **File:** `src/lib/version-history.ts`, `src/lib/firebase/firestore-sync.ts`, `src/components/editor/VersionHistoryModal.tsx`, `src/store/slices/document-slice.ts`, `src/lib/__tests__/version-history.test.ts`
 - [x] **Pengaturan Akun & Privasi (`/settings`)** — *Branch: `feat/settings-page`*
   - **Penjelasan:** Halaman pengaturan skema warna UI, preferensi maskot Foldy, ekspor & impor massal seluruh data CV (`.json`), informasi privasi, dan penghapusan akun serta data Cloud Firestore secara permanen dengan re-autentikasi.
   - **File:** `src/app/settings/page.tsx`, `src/components/settings/DeleteAccountDialog.tsx`, `src/lib/settings-backup.ts`, `src/lib/firebase/auth.ts`, `src/lib/firebase/firestore-sync.ts`, `src/lib/foldy-prefs.ts`, `src/lib/__tests__/settings-backup.test.ts`
