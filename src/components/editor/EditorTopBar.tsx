@@ -19,6 +19,7 @@ import {
   MoreHorizontal,
   Redo2,
   RefreshCw,
+  Settings,
   SlidersHorizontal,
   Sparkles,
   Target,
@@ -201,35 +202,46 @@ export function EditorTopBar({
           </span>
         </Link>
 
-        <span
-          className="hidden md:inline-flex items-center gap-1.5 pl-1 text-[11px] text-ui-text-muted shrink-0"
-          title={
-            authUser
-              ? cloudSyncError || "Tersinkron otomatis ke Cloud Firestore"
-              : "Mode Guest: data hanya sementara di tab ini dan akan terhapus saat tab ditutup"
-          }
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              authUser
-                ? cloudSyncStatus === "error"
+        {authUser ? (
+          <button
+            type="button"
+            onClick={triggerManualSync}
+            className={`hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded hover:bg-ui-subtle text-[11px] transition-colors shrink-0 ${
+              cloudSyncStatus === "error"
+                ? "text-ui-error font-medium"
+                : "text-ui-text-muted hover:text-ui-text"
+            }`}
+            title={
+              cloudSyncError ||
+              "Tersinkron otomatis ke Cloud Firestore · Klik untuk sinkronkan ulang"
+            }
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                cloudSyncStatus === "error"
                   ? "bg-ui-error"
                   : cloudSyncStatus === "syncing"
                     ? "bg-ui-warning"
                     : "bg-ui-success"
-                : "bg-ui-warning"
-            }`}
-          />
-          {authUser
-            ? cloudSyncStatus === "error"
-              ? "Sync gagal"
-              : cloudSyncStatus === "syncing"
-                ? "Menyinkronkan..."
-                : "Cloud"
-            : saveStatus === "saving"
-              ? "Memproses..."
-              : "Sesi Sementara"}
-        </span>
+              }`}
+            />
+            <span>
+              {cloudSyncStatus === "error"
+                ? "Sync gagal · Coba lagi"
+                : cloudSyncStatus === "syncing"
+                  ? "Menyinkronkan..."
+                  : "Cloud"}
+            </span>
+          </button>
+        ) : (
+          <span
+            className="hidden md:inline-flex items-center gap-1.5 pl-1 text-[11px] text-ui-text-muted shrink-0"
+            title="Mode Guest: data hanya sementara di tab ini dan akan terhapus saat tab ditutup"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-ui-warning" />
+            {saveStatus === "saving" ? "Memproses..." : "Sesi Sementara"}
+          </span>
+        )}
       </div>
 
       {/* Center: Single Unified Tool Strip (Tampilan | ATS | JD Match) */}
@@ -518,6 +530,14 @@ export function EditorTopBar({
                 <LayoutGrid className="w-3.5 h-3.5 text-ui-text-secondary" />
                 Galeri Template ATS
               </Link>
+              <Link
+                href="/settings"
+                onClick={() => setOpenMenu(null)}
+                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
+              >
+                <Settings className="w-3.5 h-3.5 text-ui-text-secondary" />
+                Pengaturan & Privasi
+              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -660,6 +680,11 @@ export function EditorTopBar({
                           : "Tersinkron ke Cloud Firestore"}
                     </span>
                   </div>
+                  {cloudSyncError && (
+                    <p className="mt-1 text-[10.5px] text-ui-error leading-snug">
+                      {cloudSyncError}
+                    </p>
+                  )}
                 </div>
 
                 <div className="pt-1.5 space-y-0.5">
@@ -670,6 +695,14 @@ export function EditorTopBar({
                   >
                     <LayoutDashboard className="w-3.5 h-3.5 text-ui-text-secondary" />
                     Dashboard CV Saya
+                  </Link>
+                  <Link
+                    href="/settings"
+                    onClick={() => setOpenMenu(null)}
+                    className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
+                  >
+                    <Settings className="w-3.5 h-3.5 text-ui-text-secondary" />
+                    Pengaturan & Privasi
                   </Link>
                   <button
                     type="button"
