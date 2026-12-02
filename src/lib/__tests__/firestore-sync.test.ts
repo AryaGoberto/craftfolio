@@ -4,9 +4,15 @@ import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { mapFirebaseAuthError } from "@/lib/firebase/auth";
 import {
   buildMergedWorkspaceState,
+  consumeManualSyncNonce,
   isUntouchedDefaultSample,
+  mapFirestoreSyncError,
   mergeLocalAndCloudDocuments,
+  resetManualSyncGateForTests,
+  sanitizeResumeForFirestore,
+  sanitizeWorkspaceMetaForFirestore,
   stripUndefined,
+  withFirestoreRetry,
 } from "@/lib/firebase/firestore-sync";
 
 describe("Firebase Config & Auth Error Mapping", () => {
@@ -207,5 +213,155 @@ describe("Firestore Two-Way Timestamp Merge & Helpers", () => {
     expect(workspace.activeDocumentId).toBe("cv-cloud");
     expect(workspace.fileOrder).toEqual(["cv-cloud", "cv-local"]);
     expect(workspace.openTabIds).toEqual(["cv-cloud", "cv-local"]);
+  });
+});
+
+describe("Firestore Rules Compliance Sanitizers, Retry & Manual Nonce Gate", () => {
+  afterEach(() => {
+    resetManualSyncGateForTests();
+  });
+
+  it("sanitizes UserWorkspaceMeta to strictly satisfy isValidUserWorkspace rules", () => {
+    const doc = createEmptyResume("cv-1", "CV Utama");
+    const meta = sanitizeWorkspaceMetaForFirestore(
+      {
+        uid: "uid-123",
+        email: "",
+        displayName: "A".repeat(160),
+        photoURL: "https://example.com/pic.png",
+      },
+      {
+        documents: { "cv-1": doc },
+        activeDocumentId: "cv-1",
+        openTabIds: ["cv-1"],
+        fileOrder: ["cv-1"],
+      }
+    );
+
+    expect(Object.keys(meta).sort()).toEqual([
+      "activeDocumentId",
+      "displayName",
+      "email",
+      "fileOrder",
+      "openTabIds",
+      "uid",
+      "updatedAt",
+    ]);
+    expect(meta.email).toBeNull();
+    expect(meta.displayName).toHaveLength(120);
+  });
+
+  it("sanitizes ResumeDocument to strip null optional strings and clamp to firestore.rules limits", () => {
+    const raw = {
+      ...createSampleResume("2026-12-01T00:00:00.000Z"),
+      title: "T".repeat(260),
+      targetRole: null as unknown as string | undefined,
+      basics: {
+        ...createSampleResume("2026-12-01T00:00:00.000Z").basics,
+        fullName: "N".repeat(250),
+        headline: null as unknown as string | undefined,
+        phone: "0".repeat(90),
+        location: null as unknown as string | undefined,
+        summary: {
+          text: "S".repeat(6500),
+          isVisible: true,
+        },
+      },
+    };
+
+    const clean = sanitizeResumeForFirestore(raw, "uid-owner");
+
+    expect(clean.userId).toBe("uid-owner");
+    expect(clean.title).toHaveLength(200);
+    expect("targetRole" in clean).toBe(false);
+    expect("headline" in clean.basics).toBe(false);
+    expect("location" in clean.basics).toBe(false);
+    expect(clean.basics.fullName).toHaveLength(200);
+    expect(clean.basics.phone).toHaveLength(64);
+    expect(clean.basics.summary.text).toHaveLength(5000);
+  });
+
+  it("clamps legacy or unknown config enum values to firestore.rules allowed values", () => {
+    const raw = createSampleResume("2026-12-01T00:00:00.000Z");
+    const legacy = {
+      ...raw,
+      config: {
+        ...raw.config,
+        templateId: "legacy-two-column" as unknown as typeof raw.config.templateId,
+        paperSize: "F4" as unknown as typeof raw.config.paperSize,
+        density: "ultra" as unknown as typeof raw.config.density,
+        fontFamily: "merriweather" as unknown as typeof raw.config.fontFamily,
+        targetPages: 3 as unknown as typeof raw.config.targetPages,
+      },
+    };
+
+    const clean = sanitizeResumeForFirestore(legacy, "uid-owner");
+
+    expect(clean.config.templateId).toBe("classic-latex");
+    expect(clean.config.paperSize).toBe("A4");
+    expect(clean.config.density).toBe("normal");
+    expect(clean.config.fontFamily).toBe("serif");
+    expect(clean.config.targetPages).toBe(1);
+  });
+
+  it("retries transient Firestore transport errors and succeeds on subsequent attempt", async () => {
+    let attempts = 0;
+    const result = await withFirestoreRetry(
+      async () => {
+        attempts += 1;
+        if (attempts < 2) {
+          throw {
+            code: "unavailable",
+            message: "Failed to get document because the client is offline.",
+          };
+        }
+        return "ok";
+      },
+      { maxRetries: 2, baseDelayMs: 5 }
+    );
+
+    expect(result).toBe("ok");
+    expect(attempts).toBe(2);
+  });
+
+  it("does not retry permanent permission-denied errors", async () => {
+    let attempts = 0;
+    await expect(
+      withFirestoreRetry(
+        async () => {
+          attempts += 1;
+          throw {
+            code: "permission-denied",
+            message: "Missing or insufficient permissions.",
+          };
+        },
+        { maxRetries: 2, baseDelayMs: 5 }
+      )
+    ).rejects.toMatchObject({ code: "permission-denied" });
+
+    expect(attempts).toBe(1);
+  });
+
+  it("maps Firestore error codes to actionable Indonesian messages", () => {
+    expect(
+      mapFirestoreSyncError({ code: "permission-denied" })
+    ).toContain("firestore.rules");
+    expect(
+      mapFirestoreSyncError({
+        code: "unavailable",
+        message: "Failed to get document because the client is offline.",
+      })
+    ).toContain("koneksi");
+    expect(mapFirestoreSyncError({ code: "unauthenticated" })).toContain(
+      "masuk kembali"
+    );
+  });
+
+  it("consumes manualSyncNonce at most once across component remounts", () => {
+    expect(consumeManualSyncNonce(0)).toBe(false);
+    expect(consumeManualSyncNonce(1)).toBe(true);
+    // Simulating remount on /settings or /editor with the same nonce = 1
+    expect(consumeManualSyncNonce(1)).toBe(false);
+    expect(consumeManualSyncNonce(2)).toBe(true);
   });
 });
