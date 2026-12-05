@@ -3,13 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
-  Cloud,
   Eye,
   EyeOff,
+  Info,
   Loader2,
-  Mail,
-  Sparkles,
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -282,6 +281,18 @@ export function AuthModal({
 
   const isBusy = submitting || googleSubmitting;
 
+  const modalTitle =
+    mode === "signin"
+      ? "Masuk ke Craftfolio"
+      : mode === "signup"
+        ? "Buat Akun"
+        : "Reset Kata Sandi";
+
+  const modalSubtitle =
+    mode === "reset"
+      ? "Masukkan email akun Anda untuk menerima tautan reset."
+      : "Draf browser Anda tetap aman dan otomatis tersinkron.";
+
   return (
     <dialog
       ref={dialogRef}
@@ -291,168 +302,145 @@ export function AuthModal({
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="auth-dialog m-auto w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto p-0 bg-ui-card border border-ui-border rounded-xl shadow-2xl text-ui-text"
+      className="auth-dialog m-auto w-[calc(100%-2rem)] max-w-[400px] max-h-[90dvh] overflow-y-auto p-0 bg-ui-card border border-ui-border rounded-2xl shadow-[0_24px_60px_-16px_rgba(24,25,23,0.24)] text-ui-text"
     >
-      <div className="w-full">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-ui-border flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+      <div className="p-6 sm:p-7 space-y-5">
+        {/* Top Row & Title */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
             <BrandLogo className="h-6 w-auto shrink-0" />
-            <div>
-              <h1
-                id="auth-modal-title"
-                className="text-[14px] font-semibold text-ui-text"
-              >
-                {mode === "signin"
-                  ? "Masuk & Simpan ke Cloud"
-                  : mode === "signup"
-                    ? "Buat Akun Craftfolio"
-                    : "Reset Kata Sandi"}
-              </h1>
-              <p className="text-[11px] text-ui-text-secondary">
-                Sinkronkan CV lintas perangkat via Firebase Firestore
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => void requestClose()}
+              aria-label="Tutup modal autentikasi"
+              title="Tutup (Esc)"
+              className="inline-flex items-center justify-center w-8 h-8 -mr-1 rounded-lg text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => void requestClose()}
-            aria-label="Tutup modal autentikasi"
-            title="Tutup (Esc)"
-            className="p-1.5 rounded-md text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+
+          <div>
+            <h1
+              id="auth-modal-title"
+              className="font-display font-medium text-[22px] leading-[1.2] tracking-[-0.025em] text-ui-text"
+            >
+              {modalTitle}
+            </h1>
+            <p className="mt-1 text-[13px] text-ui-text-secondary leading-snug">
+              {modalSubtitle}
+            </p>
+          </div>
         </div>
 
-        {/* Body */}
-        <div className="p-5 space-y-4">
-          {/* Contextual Feature Gate Banner */}
-          {reason && (
-            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-ui-subtle border border-ui-border text-[12px] text-ui-text font-medium leading-relaxed">
-              <Sparkles className="w-4 h-4 text-ui-link shrink-0 mt-0.5" />
-              <span>{reason}</span>
-            </div>
-          )}
+        {/* Contextual Reason Banner (feature-gated entry only) */}
+        {reason && (
+          <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-ui-primary-soft/65 border border-ui-primary/20 text-[12.5px] text-ui-primary-soft-text leading-snug">
+            <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{reason}</span>
+          </div>
+        )}
 
-          {/* Guest-to-Cloud Reassurance Banner */}
-          {!reason && (
-            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-ui-panel border border-ui-border text-[11.5px] text-ui-text-secondary leading-relaxed">
-              <Cloud className="w-4 h-4 text-ui-link shrink-0 mt-0.5" />
-              <span>
-                Draf CV yang sedang Anda buat di browser ini akan{" "}
-                <strong className="text-ui-text font-medium">
-                  otomatis digabungkan
-                </strong>{" "}
-                ke akun Cloud tanpa menghapus data lokal.
-              </span>
-            </div>
-          )}
+        {!firebaseReady && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-warning-bg border border-ui-warning-border text-[12px] text-ui-warning-text leading-relaxed"
+          >
+            <AlertCircle
+              className="w-4 h-4 text-ui-warning shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <p>
+              Konfigurasi Firebase belum diisi di{" "}
+              <code className="font-mono">.env.local</code>. Mode Tamu tetap
+              aktif.
+            </p>
+          </div>
+        )}
 
-          {!firebaseReady && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-ui-warning-bg border border-ui-warning-border text-[11.5px] text-ui-warning-text leading-relaxed">
-              <AlertCircle className="w-4 h-4 text-ui-warning shrink-0 mt-0.5" />
-              <div>
-                <p className="font-medium">
-                  Konfigurasi Firebase belum diisi di <code>.env.local</code>
-                </p>
-                <p className="mt-0.5">
-                  Tambahkan <code>NEXT_PUBLIC_FIREBASE_API_KEY</code> dan{" "}
-                  <code>NEXT_PUBLIC_FIREBASE_PROJECT_ID</code> (lihat{" "}
-                  <code>.env.example</code>). Mode Guest tetap berfungsi penuh.
-                </p>
-              </div>
-            </div>
-          )}
+        {/* Alerts */}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-error-bg border border-ui-error-border text-[12.5px] text-ui-error-text leading-snug"
+          >
+            <AlertCircle
+              className="w-4 h-4 text-ui-error shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <span>{error}</span>
+          </div>
+        )}
 
-          {/* Mode Tabs */}
-          {mode !== "reset" && (
-            <div className="grid grid-cols-2 gap-1 bg-ui-subtle p-1 rounded-lg border border-ui-border">
-              <button
-                type="button"
-                onClick={() => switchMode("signin")}
-                className={`py-1.5 text-[12px] font-medium rounded-md transition-colors ${
-                  mode === "signin"
-                    ? "bg-ui-card text-ui-text shadow-xs"
-                    : "text-ui-text-secondary hover:text-ui-text"
-                }`}
-              >
-                Masuk
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode("signup")}
-                className={`py-1.5 text-[12px] font-medium rounded-md transition-colors ${
-                  mode === "signup"
-                    ? "bg-ui-card text-ui-text shadow-xs"
-                    : "text-ui-text-secondary hover:text-ui-text"
-                }`}
-              >
-                Daftar Akun
-              </button>
-            </div>
-          )}
+        {info && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-success-bg border border-ui-success-border text-[12.5px] text-ui-success-text leading-snug"
+          >
+            <CheckCircle2
+              className="w-4 h-4 text-ui-success shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <span>{info}</span>
+          </div>
+        )}
 
-          {/* Alerts */}
-          {error && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-ui-error-bg border border-ui-error-border text-[12px] text-ui-error-text">
-              <AlertCircle className="w-4 h-4 text-ui-error shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {info && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-ui-success-bg border border-ui-success-border text-[12px] text-ui-success-text">
-              <CheckCircle2 className="w-4 h-4 text-ui-success shrink-0 mt-0.5" />
-              <span>{info}</span>
-            </div>
-          )}
-
-          {/* Google Sign-In */}
+        {/* Primary Auth Controls */}
+        <div className="space-y-4">
           {mode !== "reset" && (
             <>
               <button
                 type="button"
                 disabled={!firebaseReady || isBusy}
                 onClick={handleGoogleSignIn}
-                className="w-full h-9 px-3 rounded-md bg-ui-card border border-ui-border hover:bg-ui-subtle disabled:opacity-50 text-[12.5px] font-medium text-ui-text inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-10 px-4 rounded-lg bg-ui-panel border border-ui-border hover:bg-ui-subtle hover:border-ui-border-strong disabled:opacity-50 text-[13px] font-medium text-ui-text inline-flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
               >
                 {googleSubmitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-ui-text-secondary" />
+                  <Loader2
+                    className="w-4 h-4 animate-spin text-ui-text-secondary"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <GoogleIcon />
                 )}
                 <span>Lanjutkan dengan Google</span>
               </button>
 
-              <div className="relative flex items-center justify-center">
-                <span className="w-full border-t border-ui-border" />
-                <span className="bg-ui-card px-2.5 text-[11px] text-ui-text-placeholder shrink-0">
-                  atau gunakan email
+              <div className="flex items-center gap-3">
+                <span
+                  className="h-px flex-1 bg-ui-divider"
+                  aria-hidden="true"
+                />
+                <span className="text-[12px] text-ui-text-muted shrink-0">
+                  atau
                 </span>
-                <span className="w-full border-t border-ui-border" />
+                <span
+                  className="h-px flex-1 bg-ui-divider"
+                  aria-hidden="true"
+                />
               </div>
             </>
           )}
 
           {/* Email & Password Form */}
-          <form onSubmit={handleFormSubmit} className="space-y-3">
+          <form onSubmit={handleFormSubmit} className="space-y-3.5">
             {mode === "signup" && (
               <div>
                 <label
                   htmlFor="auth-display-name"
-                  className="block text-[11px] font-medium text-ui-text-secondary mb-1"
+                  className="block text-[12.5px] font-medium text-ui-text mb-1.5"
                 >
-                  Nama Lengkap (Opsional)
+                  Nama
                 </label>
                 <input
                   id="auth-display-name"
                   type="text"
+                  autoComplete="name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Contoh: Raka Pratama"
+                  placeholder="Nama lengkap (opsional)"
                   disabled={!firebaseReady || isBusy}
-                  className="w-full h-9 px-3 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus disabled:opacity-50"
+                  className="w-full h-10 px-3 text-[13.5px] text-ui-text placeholder:text-ui-text-placeholder bg-ui-panel border border-ui-border rounded-lg focus:bg-ui-card focus:border-ui-primary focus:outline-none focus:ring-2 focus:ring-ui-focus/20 transition-colors disabled:opacity-50"
                 />
               </div>
             )}
@@ -460,9 +448,9 @@ export function AuthModal({
             <div>
               <label
                 htmlFor="auth-email"
-                className="block text-[11px] font-medium text-ui-text-secondary mb-1"
+                className="block text-[12.5px] font-medium text-ui-text mb-1.5"
               >
-                Alamat Email
+                Email
               </label>
               <input
                 id="auth-email"
@@ -473,26 +461,26 @@ export function AuthModal({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
                 disabled={!firebaseReady || isBusy}
-                className="w-full h-9 px-3 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus disabled:opacity-50"
+                className="w-full h-10 px-3 text-[13.5px] text-ui-text placeholder:text-ui-text-placeholder bg-ui-panel border border-ui-border rounded-lg focus:bg-ui-card focus:border-ui-primary focus:outline-none focus:ring-2 focus:ring-ui-focus/20 transition-colors disabled:opacity-50"
               />
             </div>
 
             {mode !== "reset" && (
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="auth-password"
-                    className="block text-[11px] font-medium text-ui-text-secondary"
+                    className="block text-[12.5px] font-medium text-ui-text"
                   >
-                    Kata Sandi
+                    Kata sandi
                   </label>
                   {mode === "signin" && (
                     <button
                       type="button"
                       onClick={() => switchMode("reset")}
-                      className="text-[11px] font-medium text-ui-text-secondary hover:text-ui-text hover:underline"
+                      className="text-[12px] font-medium text-ui-link hover:text-ui-link-hover hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
                     >
-                      Lupa kata sandi?
+                      Lupa sandi?
                     </button>
                   )}
                 </div>
@@ -509,7 +497,7 @@ export function AuthModal({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
                     disabled={!firebaseReady || isBusy}
-                    className="w-full h-9 pl-3 pr-9 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus disabled:opacity-50"
+                    className="w-full h-10 pl-3 pr-10 text-[13.5px] text-ui-text placeholder:text-ui-text-placeholder bg-ui-panel border border-ui-border rounded-lg focus:bg-ui-card focus:border-ui-primary focus:outline-none focus:ring-2 focus:ring-ui-focus/20 transition-colors disabled:opacity-50"
                   />
                   <button
                     type="button"
@@ -519,12 +507,12 @@ export function AuthModal({
                         ? "Sembunyikan kata sandi"
                         : "Tampilkan kata sandi"
                     }
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ui-text-placeholder hover:text-ui-text"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-md absolute right-1 top-1/2 -translate-y-1/2 text-ui-text-muted hover:text-ui-text hover:bg-ui-subtle transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ui-focus"
                   >
                     {showPassword ? (
-                      <EyeOff className="w-3.5 h-3.5" />
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-4 h-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -534,43 +522,59 @@ export function AuthModal({
             <button
               type="submit"
               disabled={!firebaseReady || isBusy}
-              className="w-full h-9 px-4 rounded-md bg-ui-primary hover:bg-ui-primary-hover disabled:opacity-50 text-white text-[12.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full h-10 px-4 rounded-lg bg-ui-primary hover:bg-ui-primary-hover disabled:opacity-50 text-white text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
             >
-              {submitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Mail className="w-3.5 h-3.5" />
+              {submitting && (
+                <Loader2
+                  className="w-4 h-4 animate-spin"
+                  aria-hidden="true"
+                />
               )}
               <span>
                 {mode === "signin"
-                  ? "Masuk dengan Email"
+                  ? "Masuk"
                   : mode === "signup"
-                    ? "Daftar & Simpan ke Cloud"
-                    : "Kirim Link Reset Kata Sandi"}
+                    ? "Buat Akun"
+                    : "Kirim Tautan Reset"}
               </span>
             </button>
+          </form>
+        </div>
 
-            {mode === "reset" && (
+        {/* Quiet Footer Mode Switch */}
+        <div className="pt-1 text-center text-[13px] text-ui-text-secondary">
+          {mode === "signin" ? (
+            <>
+              Belum punya akun?{" "}
+              <button
+                type="button"
+                onClick={() => switchMode("signup")}
+                className="font-medium text-ui-link hover:text-ui-link-hover hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
+              >
+                Daftar akun
+              </button>
+            </>
+          ) : mode === "signup" ? (
+            <>
+              Sudah punya akun?{" "}
               <button
                 type="button"
                 onClick={() => switchMode("signin")}
-                className="w-full py-1.5 text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:underline"
+                className="font-medium text-ui-link hover:text-ui-link-hover hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
               >
-                ← Kembali ke halaman Masuk
+                Masuk
               </button>
-            )}
-          </form>
-
-          <div className="pt-2 border-t border-ui-divider flex items-center justify-between text-[11px] text-ui-text-muted">
-            <span>Tetap lanjut tanpa login?</span>
+            </>
+          ) : (
             <button
               type="button"
-              onClick={() => void requestClose()}
-              className="px-2.5 py-1 rounded-md text-[11.5px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle transition-colors"
+              onClick={() => switchMode("signin")}
+              className="inline-flex items-center justify-center gap-1.5 font-medium text-ui-text-secondary hover:text-ui-text hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
             >
-              Tutup
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Kembali ke Masuk</span>
             </button>
-          </div>
+          )}
         </div>
       </div>
     </dialog>

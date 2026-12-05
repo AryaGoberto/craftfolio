@@ -9,6 +9,7 @@ import {
   type ResumeDocument,
   type SectionKey,
 } from "@/lib/schemas/resume";
+import { cleanLinkedInExtractedText } from "@/lib/cv-file-extractor";
 import { normalizeUrl } from "@/lib/url-utils";
 import {
   buildAiUnavailableResponse,
@@ -27,6 +28,7 @@ const MAX_PARSE_BODY_BYTES = 128 * 1024;
 export const ParseCvRequestSchema = z.object({
   rawText: z.string().trim().min(30).max(40_000),
   preferredLanguage: z.enum(["id", "en"]).optional(),
+  source: z.enum(["cv", "linkedin"]).default("cv"),
 });
 
 export const ParsedCvPayloadSchema = z.object({
@@ -550,14 +552,26 @@ export function buildResumeDocumentFromParsed(parsed: ParsedCvPayload): {
   };
 }
 
+const LINKEDIN_EXTRACTION_HINT = `SOURCE HINT — LINKEDIN PROFILE EXPORT:
+This text comes from a LinkedIn profile (either LinkedIn's "More -> Save to PDF" two-column export or copied LinkedIn profile text).
+- LinkedIn PDF exports place "Contact", "Top Skills", "Languages", "Certifications", and "Honors-Awards" in a left sidebar, then "Summary", "Experience", and "Education" in the main column. Extract both cleanly.
+- Map "Top Skills" to \`skills\`, "Honors-Awards" to \`awards\`, and "(LinkedIn)" URLs to \`links\` with label "LinkedIn".
+- Do NOT put calculated durations (like "1 year 4 months" or "2 yrs 3 mos") into \`startDate\` or \`endDate\`. Extract only the actual start/end month & year (or "Present" / "Sekarang").`;
+
 async function defaultExtractStructuredCv(
   input: ParseCvRequest
 ): Promise<ParsedCvPayload> {
+  const preparedText =
+    input.source === "linkedin"
+      ? cleanLinkedInExtractedText(input.rawText)
+      : input.rawText;
+
   const prompt = [
+    input.source === "linkedin" ? LINKEDIN_EXTRACTION_HINT : "",
     input.preferredLanguage
       ? `Preferred fallback language if ambiguous: ${input.preferredLanguage}`
       : "",
-    `<cv_text>\n${input.rawText}\n</cv_text>`,
+    `<cv_text>\n${preparedText}\n</cv_text>`,
   ]
     .filter(Boolean)
     .join("\n\n");

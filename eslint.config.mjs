@@ -13,6 +13,10 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "public/pdf.worker.min.mjs",
+    ".agent/**",
+    ".agents/**",
+    ".impeccable/**",
+    "unslop/**",
   ]),
 ]);
 

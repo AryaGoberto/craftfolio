@@ -273,15 +273,15 @@ export function BulletListEditor({
 
                 <div className="space-y-1.5 text-[11.5px]">
                   <div className="p-2 rounded bg-ui-panel border border-ui-divider text-ui-text-secondary">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ui-text-muted mb-0.5">
-                      Teks Asli
+                    <p className="text-[12px] font-medium text-ui-text-muted mb-0.5">
+                      Teks asli
                     </p>
                     <p className="leading-snug">{activeSuggestion.originalText}</p>
                   </div>
 
                   <div className="p-2 rounded bg-ui-primary-soft/60 border border-ui-primary/25 text-ui-text">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ui-link-soft-text mb-0.5">
-                      Saran Perbaikan
+                    <p className="text-[12px] font-medium text-ui-link mb-0.5">
+                      Saran perbaikan
                     </p>
                     <p className="leading-snug font-medium">
                       {activeSuggestion.improvedText}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { mapAiErrorResponse } from "@/lib/ai/gemini";
 
-export type AiQuotaFeature = "enhance" | "import";
+export type AiQuotaFeature = "enhance" | "import" | "translate";
 
 export interface FeatureQuotaBucket {
   used: number;
@@ -12,6 +12,7 @@ export interface FeatureQuotaBucket {
 export interface AiQuotaSnapshot {
   enhance: FeatureQuotaBucket;
   import: FeatureQuotaBucket;
+  translate: FeatureQuotaBucket;
   resetAt: string;
 }
 
@@ -42,6 +43,7 @@ interface UserDailyUsageRecord {
   dayKey: string;
   enhance: number;
   import: number;
+  translate: number;
   burstTimestamps: number[];
 }
 
@@ -53,6 +55,7 @@ interface GlobalDailyUsageRecord {
 
 const DEFAULT_DAILY_ENHANCE_LIMIT = 10;
 const DEFAULT_DAILY_IMPORT_LIMIT = 2;
+const DEFAULT_DAILY_TRANSLATE_LIMIT = 3;
 const DEFAULT_BURST_PER_MINUTE = 4;
 const DEFAULT_GLOBAL_DAILY_LIMIT = 450; // Safe buffer under 500 RPD free tier
 const DEFAULT_GLOBAL_RPM_LIMIT = 12; // Safe buffer under 15 RPM free tier
@@ -109,6 +112,7 @@ function parsePositiveEnvInt(name: string, fallback: number): number {
 export function getAiQuotaLimits(): {
   enhanceDailyLimit: number;
   importDailyLimit: number;
+  translateDailyLimit: number;
   burstPerMinute: number;
   globalDailyLimit: number;
   globalRpmLimit: number;
@@ -121,6 +125,10 @@ export function getAiQuotaLimits(): {
     importDailyLimit: parsePositiveEnvInt(
       "AI_DAILY_IMPORT_LIMIT",
       DEFAULT_DAILY_IMPORT_LIMIT
+    ),
+    translateDailyLimit: parsePositiveEnvInt(
+      "AI_DAILY_TRANSLATE_LIMIT",
+      DEFAULT_DAILY_TRANSLATE_LIMIT
     ),
     burstPerMinute: parsePositiveEnvInt(
       "AI_BURST_PER_MINUTE",
@@ -171,6 +179,7 @@ function getOrResetUserRecord(uid: string, dayKey: string): UserDailyUsageRecord
       dayKey,
       enhance: 0,
       import: 0,
+      translate: 0,
       burstTimestamps: existing?.burstTimestamps ?? [],
     };
     store.set(uid, fresh);
@@ -183,7 +192,8 @@ function buildSnapshot(
   record: UserDailyUsageRecord,
   nowMs: number
 ): AiQuotaSnapshot {
-  const { enhanceDailyLimit, importDailyLimit } = getAiQuotaLimits();
+  const { enhanceDailyLimit, importDailyLimit, translateDailyLimit } =
+    getAiQuotaLimits();
   return {
     enhance: {
       used: record.enhance,
@@ -194,6 +204,11 @@ function buildSnapshot(
       used: record.import,
       limit: importDailyLimit,
       remaining: Math.max(0, importDailyLimit - record.import),
+    },
+    translate: {
+      used: record.translate,
+      limit: translateDailyLimit,
+      remaining: Math.max(0, translateDailyLimit - record.translate),
     },
     resetAt: getNextWibMidnightIso(nowMs),
   };
@@ -224,6 +239,7 @@ export function reserveAiQuota(
   const {
     enhanceDailyLimit,
     importDailyLimit,
+    translateDailyLimit,
     burstPerMinute,
     globalDailyLimit,
     globalRpmLimit,
@@ -255,9 +271,13 @@ export function reserveAiQuota(
   }
 
   // 1. Check user daily feature limit
-  const currentUsed = feature === "enhance" ? record.enhance : record.import;
+  const currentUsed = record[feature];
   const dailyLimit =
-    feature === "enhance" ? enhanceDailyLimit : importDailyLimit;
+    feature === "enhance"
+      ? enhanceDailyLimit
+      : feature === "import"
+        ? importDailyLimit
+        : translateDailyLimit;
 
   if (currentUsed >= dailyLimit) {
     const nextResetMs = new Date(getNextWibMidnightIso(nowMs)).getTime();
@@ -266,7 +286,11 @@ export function reserveAiQuota(
       Math.ceil((nextResetMs - nowMs) / 1000)
     );
     const featureLabel =
-      feature === "import" ? "Import CV (PDF/DOCX)" : "Perbaiki Kalimat AI";
+      feature === "import"
+        ? "Import CV (PDF/DOCX)"
+        : feature === "translate"
+          ? "Terjemahkan CV (AI)"
+          : "Perbaiki Kalimat AI";
     return {
       allowed: false,
       code: "AI_QUOTA_EXCEEDED",
@@ -309,11 +333,7 @@ export function reserveAiQuota(
   }
 
   // 4. Reserve user + global slots atomically
-  if (feature === "enhance") {
-    record.enhance += 1;
-  } else {
-    record.import += 1;
-  }
+  record[feature] += 1;
   record.burstTimestamps.push(nowMs);
   globalRecord.totalUsed += 1;
   globalRecord.burstTimestamps.push(nowMs);
@@ -347,10 +367,8 @@ export function refundAiQuota(reservation: QuotaReservation): void {
   const store = getUsageStore();
   const record = store.get(reservation.uid);
   if (record && record.dayKey === reservation.dayKey) {
-    if (reservation.feature === "enhance" && record.enhance > 0) {
-      record.enhance -= 1;
-    } else if (reservation.feature === "import" && record.import > 0) {
-      record.import -= 1;
+    if (record[reservation.feature] > 0) {
+      record[reservation.feature] -= 1;
     }
 
     const tsIdx = record.burstTimestamps.indexOf(reservation.burstTimestamp);

@@ -30,7 +30,6 @@ import {
   GripVertical,
   Plus,
   Redo2,
-  Sparkles,
   Trash2,
   Undo2,
   User,
@@ -44,14 +43,14 @@ import { BasicsForm } from "@/components/editor/BasicsForm";
 import { SectionBodyForm } from "@/components/editor/SectionForms";
 
 function SectionIcon({ sectionKey }: { sectionKey: SectionKey }) {
-  if (sectionKey === "summary") return <FileText className="w-3.5 h-3.5" />;
+  if (sectionKey === "summary") return <FileText className="w-4 h-4" />;
   if (sectionKey === "experience" || sectionKey === "volunteering")
-    return <Briefcase className="w-3.5 h-3.5" />;
+    return <Briefcase className="w-4 h-4" />;
   if (sectionKey === "education")
-    return <GraduationCap className="w-3.5 h-3.5" />;
-  if (sectionKey === "projects") return <FolderGit2 className="w-3.5 h-3.5" />;
-  if (sectionKey === "skills") return <Wrench className="w-3.5 h-3.5" />;
-  return <Sparkles className="w-3.5 h-3.5" />;
+    return <GraduationCap className="w-4 h-4" />;
+  if (sectionKey === "projects") return <FolderGit2 className="w-4 h-4" />;
+  if (sectionKey === "skills") return <Wrench className="w-4 h-4" />;
+  return <FileText className="w-4 h-4" />;
 }
 
 function SortableSectionCard({
@@ -103,11 +102,11 @@ function SortableSectionCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-ui-card border border-ui-border rounded-lg transition-shadow ${
-        isDragging ? "shadow-lg z-20" : ""
+      className={`bg-ui-card border border-ui-border rounded-xl transition-shadow ${
+        isDragging ? "shadow-md z-20" : ""
       } ${isVisible ? "" : "opacity-60"}`}
     >
-      <div className="px-3.5 py-3 flex items-center justify-between gap-2">
+      <div className="px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
@@ -124,18 +123,18 @@ function SortableSectionCard({
             onClick={onToggleExpand}
             className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
           >
-            <span className="w-7 h-7 rounded-md bg-ui-primary-soft text-ui-link-soft-text flex items-center justify-center shrink-0">
+            <span className="w-5 h-5 text-ui-text-muted flex items-center justify-center shrink-0">
               <SectionIcon sectionKey={sectionKey} />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] font-semibold text-ui-text truncate">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[13.5px] font-medium text-ui-text truncate">
                   {title}
                 </span>
                 {badge}
               </div>
               {!isExpanded && subtitle && (
-                <p className="text-[11px] text-ui-text-secondary truncate">
+                <p className="text-[12px] text-ui-text-secondary truncate">
                   {subtitle}
                 </p>
               )}
@@ -267,13 +266,11 @@ export function EditorPanel() {
         isVisible: doc.basics.summary.isVisible,
         badge: (
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
-              isIdeal
-                ? "bg-ui-success-bg text-ui-success"
-                : "bg-ui-subtle text-ui-text-secondary"
+            className={`text-[12px] font-mono tabular-nums whitespace-nowrap shrink-0 ${
+              isIdeal ? "text-ui-success-text" : "text-ui-text-muted"
             }`}
           >
-            {words} kata {isIdeal ? "(Ideal)" : ""}
+            {words} kata{isIdeal ? " · ideal" : ""}
           </span>
         ),
       };
@@ -325,16 +322,16 @@ export function EditorPanel() {
     doc.config.sectionOrder.filter((k) => getSectionMeta(k).isVisible).length;
 
   return (
-    <aside className="w-full lg:w-[480px] xl:w-[520px] shrink-0 bg-ui-panel border-r border-ui-border h-full overflow-y-auto p-4 sm:p-5 space-y-3">
+    <aside className="w-full lg:w-[440px] xl:w-[480px] 2xl:w-[530px] shrink-0 bg-ui-panel lg:border-r border-ui-border h-full min-h-0 overflow-y-auto p-3 sm:p-5">
+      <div className="max-w-2xl lg:max-w-none mx-auto space-y-3">
       {/* Header Bar */}
       <div className="flex items-center justify-between pb-1">
-        <div className="flex items-center gap-2">
-          <span className="w-1 h-3.5 rounded-full bg-ui-primary" />
-          <h2 className="text-[11px] font-semibold tracking-wider uppercase text-ui-text">
-            Struktur Dokumen
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-[13px] font-medium text-ui-text">
+            Struktur dokumen
           </h2>
-          <span className="px-2 py-0.5 rounded bg-ui-subtle border border-ui-border text-[10.5px] font-medium text-ui-text-secondary">
-            {activeCount} Bagian Aktif
+          <span className="text-[12px] font-mono tabular-nums text-ui-text-muted">
+            {activeCount} aktif
           </span>
         </div>
         <div className="inline-flex items-center gap-0.5">
@@ -362,17 +359,17 @@ export function EditorPanel() {
       </div>
 
       {/* Personal Info Card (Fixed at top) */}
-      <div className="bg-ui-card border border-ui-border rounded-lg">
+      <div className="bg-ui-card border border-ui-border rounded-xl">
         <button
           type="button"
           onClick={() => setBasicsExpanded((v) => !v)}
-          className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left"
+          className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
         >
           <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-md bg-ui-primary-soft text-ui-link-soft-text flex items-center justify-center">
-              <User className="w-3.5 h-3.5" />
+            <span className="w-5 h-5 text-ui-text-muted flex items-center justify-center shrink-0">
+              <User className="w-4 h-4" />
             </span>
-            <span className="text-[13px] font-semibold text-ui-text">
+            <span className="text-[13.5px] font-medium text-ui-text">
               Informasi Pribadi
             </span>
           </div>
@@ -384,7 +381,7 @@ export function EditorPanel() {
         </button>
 
         {basicsExpanded && (
-          <div className="px-3.5 pb-3.5 pt-2 border-t border-ui-divider">
+          <div className="px-4 pb-4 pt-3 border-t border-ui-divider">
             <BasicsForm />
           </div>
         )}
@@ -442,6 +439,7 @@ export function EditorPanel() {
         <Plus className="w-3.5 h-3.5" />
         Tambah Section (Sertifikasi / Kustom)
       </button>
+      </div>
     </aside>
   );
 }

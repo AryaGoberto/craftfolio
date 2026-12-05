@@ -12,6 +12,8 @@
 .agents/
 
 # testing
+.agent/
+.impeccable/
 /coverage
 
 # next.js
@@ -41,3 +43,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 skills-lock.json
+impeccable.md
+unslop/

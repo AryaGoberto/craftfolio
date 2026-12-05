@@ -100,8 +100,8 @@ function SortableTabItem({
         isDragging ? "shadow-md z-30 opacity-90" : ""
       } ${
         isActive
-          ? "bg-ui-card text-ui-text font-medium border-t border-x border-ui-border -mb-px h-[32px] px-3 z-10"
-          : "bg-ui-border/50 hover:bg-ui-border/90 text-ui-text-secondary hover:text-ui-text h-[28px] mb-0.5 px-2.5"
+          ? "bg-ui-card text-ui-text font-medium border-t border-x border-ui-border -mb-px h-8 px-3 z-10"
+          : "bg-ui-border/50 hover:bg-ui-border/90 text-ui-text-secondary hover:text-ui-text h-7 mb-0.5 px-2.5"
       }`}
     >
       <FileText

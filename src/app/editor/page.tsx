@@ -45,7 +45,7 @@ const FileTreeSidebar = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="hidden lg:block w-60 shrink-0 bg-ui-subtle border-r border-ui-border h-full" />
+      <div className="hidden xl:block w-60 shrink-0 bg-ui-subtle border-r border-ui-border h-full" />
     ),
   }
 );
@@ -167,7 +167,7 @@ export default function EditorPage() {
   }, [authLoading, authUser, cloudSyncStatus]);
 
   useEffect(() => {
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth < 1280) {
       toggleFileTree(false);
     }
   }, [toggleFileTree]);
@@ -297,8 +297,8 @@ export default function EditorPage() {
           milestoneId: "pdf-export",
           docId: targetDocId,
           mood: "happy",
-          title: "PDF berhasil diunduh!",
-          description: "CV ATS-mu siap dikirim ke perekrut. Semoga sukses melamar!",
+          title: "PDF berhasil diunduh",
+          description: "CV ATS siap dikirim ke perekrut.",
           explicitUserAction: true,
         });
       } else if (payload.type === "cv-imported") {
@@ -306,8 +306,8 @@ export default function EditorPage() {
           milestoneId: "cv-import",
           docId: targetDocId,
           mood: "eureka",
-          title: "CV lama berhasil diimpor!",
-          description: "Struktur CV sudah rapi di editor. Cek detail terakhir sebelum ekspor.",
+          title: "CV lama berhasil diimpor",
+          description: "Struktur CV sudah tersusun di editor. Periksa detail terakhir sebelum ekspor.",
           explicitUserAction: true,
         });
       } else if (payload.type === "ai-applied") {
@@ -315,8 +315,8 @@ export default function EditorPage() {
           milestoneId: "ai-enhance",
           docId: targetDocId,
           mood: "crafty",
-          title: "Kalimat makin tajam!",
-          description: payload.detail || "Polesan AI berhasil diterapkan ke CV aktif.",
+          title: "Perbaikan kalimat diterapkan",
+          description: payload.detail || "Polesan AI sudah diterapkan ke CV aktif.",
           explicitUserAction: true,
         });
       } else if (payload.type === "jd-high-match") {
@@ -324,8 +324,8 @@ export default function EditorPage() {
           milestoneId: "jd-high-match",
           docId: targetDocId,
           mood: "happy",
-          title: "Kecocokan JD tinggi!",
-          description: payload.detail || "Kata kunci lowongan utama sudah tercermin di CV-mu.",
+          title: "Kecocokan JD tinggi",
+          description: payload.detail || "Kata kunci lowongan utama sudah tercermin di CV.",
           explicitUserAction: true,
         });
       }
@@ -352,8 +352,8 @@ export default function EditorPage() {
         milestoneId: "ats-80",
         docId: deferredDoc.id,
         mood: "eureka",
-        title: `Skor Kesiapan ATS tembus ${score}/100!`,
-        description: "Struktur dasar dan keterbacaan CV-mu sudah sangat solid.",
+        title: `Skor kesiapan ATS mencapai ${score}/100`,
+        description: "Struktur dasar dan keterbacaan CV sudah solid.",
       });
     }, FOLDY_TYPING_LOCK_MS + 150);
 
@@ -362,20 +362,20 @@ export default function EditorPage() {
 
   if (!hasHydrated || !doc) {
     return (
-      <div className="h-screen flex flex-col bg-ui-canvas">
+      <div className="h-[100dvh] flex flex-col bg-ui-canvas">
         {hasHydrated && <CloudSyncManager />}
         <div className="h-12 bg-ui-card border-b border-ui-border px-4 flex items-center justify-between">
           <div className="h-5 w-40 bg-ui-subtle rounded animate-pulse" />
           <div className="h-7 w-32 bg-ui-subtle rounded animate-pulse" />
         </div>
-        <div className="flex-1 flex overflow-hidden">
-          <div className="w-full lg:w-[480px] bg-ui-panel border-r border-ui-border p-5 space-y-3">
+        <div className="flex-1 flex min-h-0 overflow-hidden">
+          <div className="w-full lg:w-[440px] xl:w-[480px] 2xl:w-[520px] bg-ui-panel border-r border-ui-border p-5 space-y-3">
             <div className="h-32 bg-ui-card border border-ui-border rounded-lg animate-pulse" />
             <div className="h-20 bg-ui-card border border-ui-border rounded-lg animate-pulse" />
             <div className="h-44 bg-ui-card border border-ui-border rounded-lg animate-pulse" />
           </div>
           <div className="hidden lg:flex flex-1 items-center justify-center p-8">
-            <div className="w-[580px] h-[760px] bg-ui-card border border-ui-border rounded shadow-sm animate-pulse" />
+            <div className="w-[520px] h-[720px] max-w-full bg-ui-card border border-ui-border rounded shadow-sm animate-pulse" />
           </div>
         </div>
       </div>
@@ -383,7 +383,7 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-ui-canvas overflow-hidden">
+    <div className="h-[100dvh] flex flex-col bg-ui-canvas overflow-hidden">
       <CloudSyncManager />
 
       <EditorTopBar
@@ -420,7 +420,7 @@ export default function EditorPage() {
                   "Masuk atau buat akun gratis agar CV Anda tersimpan permanen di Cloud dan tidak terhapus saat tab ditutup."
                 )
               }
-              className="px-2.5 py-0.5 rounded bg-ui-primary hover:bg-ui-primary-hover text-white text-[11px] font-medium transition-colors"
+              className="px-2.5 py-1 rounded-md bg-ui-card border border-ui-warning-border hover:bg-ui-warning-border/30 text-ui-warning-text text-[12px] font-medium transition-colors"
             >
               Masuk &amp; Simpan
             </button>
@@ -437,17 +437,17 @@ export default function EditorPage() {
       )}
 
       {/* Outer Workspace: File Tree Sidebar + Tabbed Split-Screen Editor */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
         <FileTreeSidebar
           onOpenImportCvModal={() => setImportCvModalOpen(true)}
         />
 
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
           <WorkspaceTabBar />
 
-          {/* Mobile Tab Switcher */}
-          <div className="lg:hidden px-4 py-2 bg-ui-card border-b border-ui-border flex justify-center shrink-0">
-            <div className="inline-flex w-full max-w-xs bg-ui-subtle p-0.5 rounded-md border border-ui-border">
+          {/* Mobile & Tablet Portrait Tab Switcher */}
+          <div className="lg:hidden px-3 sm:px-4 py-2 bg-ui-card border-b border-ui-border flex justify-center shrink-0">
+            <div className="inline-flex w-full max-w-sm bg-ui-subtle p-0.5 rounded-md border border-ui-border">
               <button
                 type="button"
                 onClick={() => setMobileTab("edit")}
@@ -457,7 +457,7 @@ export default function EditorPage() {
                     : "text-ui-text-secondary"
                 }`}
               >
-                Edit
+                Edit Isi CV
               </button>
               <button
                 type="button"
@@ -468,17 +468,17 @@ export default function EditorPage() {
                     : "text-ui-text-secondary"
                 }`}
               >
-                Preview
+                Pratinjau A4
               </button>
             </div>
           </div>
 
           {/* Split-Screen Workspace */}
-          <main className="flex-1 flex overflow-hidden">
+          <main className="flex-1 flex min-h-0 overflow-hidden">
             <div
               className={`${
                 mobileTab === "edit" ? "flex" : "hidden"
-              } lg:flex w-full lg:w-auto h-full overflow-hidden`}
+              } lg:flex w-full lg:w-auto h-full min-h-0 overflow-hidden`}
             >
               <EditorPanel />
             </div>
@@ -486,7 +486,7 @@ export default function EditorPage() {
             <div
               className={`${
                 mobileTab === "preview" ? "flex" : "hidden"
-              } lg:flex flex-1 h-full overflow-hidden`}
+              } lg:flex flex-1 min-w-0 h-full min-h-0 overflow-hidden`}
             >
               <PreviewPanel onPageStatsChange={handlePageStatsChange} />
             </div>

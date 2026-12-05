@@ -72,7 +72,7 @@ export function ColorSchemeToggle({ size = "md" }: ColorSchemeToggleProps) {
 
   const isDark = scheme === "dark";
   const label = isDark ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap";
-  const dimensions = size === "sm" ? "h-7 w-7" : "h-8 w-8";
+  const dimensions = size === "sm" ? "h-8 w-8" : "h-9 w-9";
 
   return (
     <button

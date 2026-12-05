@@ -45,7 +45,7 @@ describe("AI Server Auth Guard & Free-Tier Daily Quota Limiter", () => {
     }
   });
 
-  it("enforces daily limits (10 enhance/day, 2 import/day) and resets at 00:00 WIB", () => {
+  it("enforces daily limits (10 enhance/day, 2 import/day, 3 translate/day) and resets at 00:00 WIB", () => {
     const day1MorningUtc = Date.UTC(2026, 10, 26, 2, 0, 0); // 09:00 WIB
     expect(getWibDayKey(day1MorningUtc)).toBe("2026-11-26");
 
@@ -58,6 +58,20 @@ describe("AI Server Auth Guard & Free-Tier Daily Quota Limiter", () => {
     expect(imp3.allowed).toBe(false);
     if (!imp3.allowed) {
       expect(imp3.code).toBe("AI_QUOTA_EXCEEDED");
+    }
+
+    // Translate allows 3/day
+    const tr1 = reserveAiQuota("uid-translate", "translate", day1MorningUtc);
+    const tr2 = reserveAiQuota("uid-translate", "translate", day1MorningUtc + 1000);
+    const tr3 = reserveAiQuota("uid-translate", "translate", day1MorningUtc + 2000);
+    const tr4 = reserveAiQuota("uid-translate", "translate", day1MorningUtc + 3000);
+    expect(tr1.allowed).toBe(true);
+    expect(tr2.allowed).toBe(true);
+    expect(tr3.allowed).toBe(true);
+    expect(tr4.allowed).toBe(false);
+    if (!tr4.allowed) {
+      expect(tr4.code).toBe("AI_QUOTA_EXCEEDED");
+      expect(tr4.quota.translate.remaining).toBe(0);
     }
 
     // Enhance allows 10/day across separate minutes (avoiding 4/min burst cap)
@@ -154,9 +168,11 @@ describe("AI Server Auth Guard & Free-Tier Daily Quota Limiter", () => {
       quota: {
         enhance: { used: number; limit: number; remaining: number };
         import: { used: number; limit: number; remaining: number };
+        translate: { used: number; limit: number; remaining: number };
       };
     };
     expect(body.quota.enhance).toEqual({ used: 1, limit: 10, remaining: 9 });
     expect(body.quota.import).toEqual({ used: 0, limit: 2, remaining: 2 });
+    expect(body.quota.translate).toEqual({ used: 0, limit: 3, remaining: 3 });
   });
 });

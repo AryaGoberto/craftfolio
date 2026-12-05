@@ -560,7 +560,11 @@ export async function saveUserWorkspaceToCloud(
       const resume = state.documents[id];
       if (!resume) continue;
       const resumeRef = doc(db, "users", user.uid, "resumes", id);
-      batch.set(resumeRef, sanitizeResumeForFirestore(resume, user.uid));
+      const normalizedResume = resume.id === id ? resume : { ...resume, id };
+      batch.set(
+        resumeRef,
+        sanitizeResumeForFirestore(normalizedResume, user.uid)
+      );
     }
 
     await batch.commit();

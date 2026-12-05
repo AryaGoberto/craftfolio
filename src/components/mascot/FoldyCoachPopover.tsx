@@ -74,7 +74,7 @@ export function FoldyCoachPopover({
     <div
       role="dialog"
       aria-label="Foldy ATS Coach"
-      className="absolute left-1/2 -translate-x-1/2 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-ui-card border border-ui-border rounded-lg shadow-xl overflow-hidden z-50 text-left"
+      className="fixed inset-x-3 top-13 sm:inset-x-auto sm:top-auto sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:mt-2 sm:w-80 bg-ui-card border border-ui-border rounded-lg shadow-xl overflow-hidden z-50 text-left"
     >
       {/* Header with Live Foldy & Readiness Score */}
       <div className="px-3.5 py-3 bg-ui-panel border-b border-ui-border flex items-center gap-3">

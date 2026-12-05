@@ -2,8 +2,60 @@ import { extractTextFromPdfBuffer } from "@/lib/pdf-text-extractor";
 
 const MAX_IMPORT_TEXT_CHARS = 35_000;
 export const MAX_CV_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB upload cap
+export const MAX_JSON_IMPORT_BYTES = 2 * 1024 * 1024; // 2 MB JSON backup cap
 export const MAX_DOCX_UNCOMPRESSED_XML_BYTES = 5 * 1024 * 1024; // 5 MB anti-zip-bomb cap
 const MAX_ZIP_ENTRIES = 2_000;
+
+export type CvImportFileMode = "file" | "linkedin" | "json";
+
+/** Checks whether a file is a PDF based on MIME type or `.pdf` extension. */
+export function isPdfImportFile(file: Pick<File, "name" | "type">): boolean {
+  const lowerName = file.name.toLowerCase();
+  return file.type === "application/pdf" || lowerName.endsWith(".pdf");
+}
+
+/** Checks whether a file is JSON based on MIME type or `.json` extension. */
+export function isJsonImportFile(file: Pick<File, "name" | "type">): boolean {
+  const lowerName = file.name.toLowerCase();
+  return file.type === "application/json" || lowerName.endsWith(".json");
+}
+
+/**
+ * Validates an uploaded or dropped file against the active import tab mode
+ * before reading its bytes in the browser.
+ */
+export function validateImportFileForMode(
+  file: Pick<File, "name" | "type" | "size">,
+  mode: CvImportFileMode
+): string | null {
+  if (mode === "linkedin") {
+    if (!isPdfImportFile(file)) {
+      return "Tab Dari LinkedIn hanya mendukung file PDF hasil Save to PDF dari LinkedIn.";
+    }
+    if (file.size > MAX_CV_UPLOAD_BYTES) {
+      return "Ukuran file terlalu besar (maksimal 10 MB). Kompres file CV Anda terlebih dahulu.";
+    }
+    return null;
+  }
+
+  if (mode === "json") {
+    if (!isJsonImportFile(file)) {
+      return "Tab ini hanya menerima file backup .json Craftfolio. Untuk PDF/DOCX/TXT, gunakan tab Unggah CV.";
+    }
+    if (file.size > MAX_JSON_IMPORT_BYTES) {
+      return "Ukuran file JSON melebihi batas maksimal (2 MB).";
+    }
+    return null;
+  }
+
+  if (isJsonImportFile(file)) {
+    return "File .json adalah backup Craftfolio. Gunakan tab Backup JSON (.json) untuk mengimpornya.";
+  }
+  if (file.size > MAX_CV_UPLOAD_BYTES) {
+    return "Ukuran file terlalu besar (maksimal 10 MB). Kompres file CV Anda terlebih dahulu.";
+  }
+  return null;
+}
 
 function decodeXmlEntities(xml: string): string {
   return xml
@@ -249,4 +301,101 @@ export async function extractResumeFileText(file: File): Promise<string> {
   throw new Error(
     "Format file belum didukung. Gunakan file PDF (.pdf), Word (.docx), atau teks (.txt)."
   );
+}
+
+const LINKEDIN_SECTION_HEADINGS = new Set([
+  "contact",
+  "kontak",
+  "top skills",
+  "keahlian teratas",
+  "languages",
+  "bahasa",
+  "certifications",
+  "licenses & certifications",
+  "lisensi & sertifikasi",
+  "honors-awards",
+  "honors & awards",
+  "penghargaan",
+  "publications",
+  "publikasi",
+  "summary",
+  "ringkasan",
+  "about",
+  "tentang",
+  "experience",
+  "pengalaman",
+  "education",
+  "pendidikan",
+  "volunteering",
+  "volunteer experience",
+  "projects",
+  "proyek",
+]);
+
+/**
+ * Cleans artifacts commonly produced by LinkedIn's "More -> Save to PDF" export
+ * (page footers like "Page 1 of 3", two-column heading merges, and "(LinkedIn)" URL tags).
+ */
+export function cleanLinkedInExtractedText(rawText: string): string {
+  const normalized = rawText
+    .replace(/\r\n/g, "\n")
+    .replace(/\f/g, "\n")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "");
+
+  const lines = normalized.split("\n");
+  const cleanedLines: string[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) {
+      cleanedLines.push("");
+      continue;
+    }
+
+    // Remove LinkedIn pagination footers ("Page 1 of 3", "Halaman 2 dari 3")
+    if (
+      /^(page\s+\d+\s+of\s+\d+|halaman\s+\d+\s+dari\s+\d+)$/i.test(trimmed)
+    ) {
+      continue;
+    }
+
+    // Remove standalone bullet glyph lines left by PDF extraction
+    if (/^[•·▪●]$/.test(trimmed)) {
+      continue;
+    }
+
+    // Merge wrapped URL + "(LinkedIn)" or "(Portfolio)" tag back onto previous line
+    if (/^\((linkedin|portfolio|personal|website)\)$/i.test(trimmed) && cleanedLines.length > 0) {
+      const prev = cleanedLines.pop()!;
+      cleanedLines.push(`${prev} ${trimmed}`);
+      continue;
+    }
+
+    // Repair mid-word URL wraps like "www.linkedin.com/in/" + "username (LinkedIn)"
+    if (
+      cleanedLines.length > 0 &&
+      /https?:\/\/[^\s]*$|linkedin\.com\/in\/$/i.test(cleanedLines[cleanedLines.length - 1])
+    ) {
+      const prev = cleanedLines.pop()!;
+      cleanedLines.push(`${prev}${trimmed}`);
+      continue;
+    }
+
+    // Ensure clean paragraph separation before known LinkedIn headings
+    if (LINKEDIN_SECTION_HEADINGS.has(trimmed.toLowerCase())) {
+      if (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1] !== "") {
+        cleanedLines.push("");
+      }
+      cleanedLines.push(trimmed);
+      continue;
+    }
+
+    cleanedLines.push(trimmed);
+  }
+
+  return cleanedLines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, MAX_IMPORT_TEXT_CHARS);
 }

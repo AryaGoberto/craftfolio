@@ -9,16 +9,16 @@ import { TemplateStripSection } from "@/components/landing/TemplateStripSection"
 import { ComparisonAndCtaSection } from "@/components/landing/ComparisonAndCtaSection";
 
 /*
- * Plan (kind: software, inspired by tasteskill.dev luminous horizon + floating frosted glass pill nav)
- * Typography: Funnel Display (headings), Geist (landing UI), Geist Mono (badges/commands)
- * Palette: Warm Forest Sage (#06140F -> #165B48 -> #34B884 -> ui-canvas, Light & Dark Mode) + Paper Isolation Rule (#FFFFFF CV paper)
+ * Surface Mode: Persuade — Calm Editorial Warm Forest Sage
+ * Typography: Funnel Display (headings), Inter (body/UI), Geist Mono (data/X-Ray), CMU Serif / Merriweather (CV specimens)
+ * Palette: Warm Forest Sage (#06140F hero frame -> #FAF9F5 / #F5F4EF Light & #171A17 / #111311 Dark) + Paper Isolation Rule (#FFFFFF CV paper)
  */
 export default function Home() {
   return (
     <div className="min-h-screen bg-ui-canvas text-ui-text font-[family-name:var(--font-landing)] overflow-x-clip">
-      {/* Floating Frosted Glass Pill Header (inline Tailwind utilities guarantee crisp glass contrast) */}
-      <header className="fixed top-3.5 sm:top-5 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
-        <div className="pointer-events-auto max-w-[920px] mx-auto h-12 sm:h-13 px-3 sm:px-4 rounded-2xl bg-[#071A13]/80 border border-white/15 backdrop-blur-xl shadow-[0_14px_36px_-10px_rgba(4,12,9,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center justify-between gap-3">
+      {/* Floating Frosted Glass Pill Header */}
+      <header className="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+        <div className="pointer-events-auto max-w-[940px] mx-auto min-h-13 py-1.5 px-3 sm:px-4 rounded-2xl bg-[var(--hero-glass,rgba(7,26,19,0.84))] border border-white/15 backdrop-blur-xl shadow-[0_14px_32px_-12px_rgba(4,12,9,0.5)] flex items-center justify-between gap-2 sm:gap-3">
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-[#092219] focus:text-[14px] focus:font-semibold"
@@ -28,26 +28,38 @@ export default function Home() {
 
           <Link
             href="/"
-            className="flex items-center gap-2 text-white font-display font-medium text-[16px] tracking-tight shrink-0"
+            className="flex items-center gap-2 py-1.5 text-white font-display font-medium text-[15.5px] sm:text-[16px] tracking-tight shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <BrandLogo className="h-5 w-auto text-[#6EE7B7] shrink-0" />
+            <BrandLogo className="h-5 w-auto [--foldy-body:#6EE7B7] [--foldy-flap:#34D399] shrink-0" />
             <span>Craftfolio</span>
           </Link>
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden md:flex items-center gap-6 text-[13.5px] font-medium text-white/80"
+            className="hidden md:flex items-center gap-5 lg:gap-6 text-[13.5px] font-medium text-white/85 shrink-0"
           >
-            <a href="#workspace" className="taste-nav-link hover:text-white">
-              Editor
+            <a
+              href="#workspace"
+              className="taste-nav-link py-2 hover:text-white whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Pratinjau
             </a>
-            <a href="#alur" className="taste-nav-link hover:text-white">
-              Alur
+            <a
+              href="#alur"
+              className="taste-nav-link py-2 hover:text-white whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Alur Kerja
             </a>
-            <a href="#template" className="taste-nav-link hover:text-white">
+            <a
+              href="#template"
+              className="taste-nav-link py-2 hover:text-white whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
               Template
             </a>
-            <a href="#perbandingan" className="taste-nav-link hover:text-white">
+            <a
+              href="#perbandingan"
+              className="taste-nav-link py-2 hover:text-white whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
               Perbandingan
             </a>
           </nav>
@@ -57,25 +69,24 @@ export default function Home() {
       </header>
 
       <main id="main-content">
-        {/* Screen 1: Luminous Warm Forest Sage Horizon Hero + Interactive Showcase */}
+        {/* Screen 1: Calm Forest Sage Editorial Hero + Interactive A4 Specimen */}
         <HeroAtmosphere>
-          <div className="max-w-4xl mx-auto text-center">
+          <div className="max-w-3xl mx-auto text-center">
             <h1
               id="hero-heading"
-              className="taste-enter-1 font-display font-medium text-[36px] sm:text-[54px] lg:text-[66px] leading-[1.03] tracking-[-0.035em] text-white drop-shadow-[0_2px_20px_rgba(0,0,0,0.22)]"
+              className="taste-enter-1 font-display font-medium text-[32px] sm:text-[48px] lg:text-[58px] leading-[1.07] tracking-[-0.032em] text-white text-balance max-w-[18ch] mx-auto"
             >
-              Pembuat CV ATS sekelas LaTeX
-              <span className="block">untuk pelamar kerja</span>
+              Pembuat CV ATS sekelas LaTeX untuk pelamar kerja
             </h1>
 
-            <p className="taste-enter-2 mt-5 text-[16px] sm:text-[18.5px] text-white/88 leading-[1.6] max-w-[52ch] mx-auto">
-              Isi formulir terstruktur di Master Profile sekali saja, sesuaikan poin per lowongan, lalu unduh PDF satu kolom tanpa menulis kode LaTeX.
+            <p className="taste-enter-2 mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] text-white/88 leading-[1.6] max-w-[56ch] mx-auto text-pretty">
+              Isi Master Profile sekali saja, impor CV lama dari PDF/DOCX jika sudah ada, sesuaikan untuk lowongan Bahasa Indonesia maupun Inggris, lalu unduh PDF satu kolom tanpa menulis kode LaTeX.
             </p>
 
             <LandingFoldyHero />
           </div>
 
-          <div className="mt-12 sm:mt-14">
+          <div className="mt-10 sm:mt-14">
             <HeroWorkspacePreview />
           </div>
         </HeroAtmosphere>

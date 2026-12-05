@@ -54,9 +54,9 @@ const MECHANISM_STEPS = [
   },
   {
     number: "03",
-    title: "Periksa teks PDF asli",
+    title: "Periksa urutan teks PDF asli",
     description:
-      "Lihat hasil ekstraksi biner PDF di ATS X-Ray sebelum mengunduh dokumen A4 dengan teks 100% selectable.",
+      "Periksa urutan teks asli dari file PDF Anda di ATS X-Ray sebelum mengunduh dokumen A4 yang 100% bisa diblok dan disalin.",
   },
 ];
 
@@ -113,25 +113,25 @@ export function WordHighlightMoment() {
       id="alur"
       data-moment="word-highlight"
       aria-labelledby="prinsip-heading"
-      className="bg-ui-panel min-h-[100svh] flex items-center py-24 sm:py-32"
+      className="bg-ui-panel scroll-mt-24 py-16 sm:py-24 lg:py-28"
     >
-      <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-16 space-y-16 sm:space-y-20">
+      <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-16 space-y-12 sm:space-y-16">
         <div className="max-w-4xl">
           <h2 id="prinsip-heading" className="sr-only">
             Prinsip struktur CV satu kolom dan alur kerja Craftfolio
           </h2>
-          <p className="font-display font-normal text-[28px] sm:text-[40px] lg:text-[48px] leading-[1.18] tracking-[-0.03em]">
+          <p className="font-display font-normal text-[26px] sm:text-[38px] lg:text-[46px] leading-[1.2] sm:leading-[1.18] tracking-[-0.03em] text-pretty">
             {STATEMENT_WORDS.map((word, index) => {
               const isLit = index < litCount;
               const colorClass = isLit
                 ? word.accent
-                  ? "text-ui-link opacity-100"
-                  : "text-ui-text opacity-100"
-                : "text-ui-text opacity-25";
+                  ? "text-ui-link"
+                  : "text-ui-text"
+                : "text-ui-text-muted";
               return (
                 <span
                   key={`${word.text}-${index}`}
-                  className={`transition-[opacity,color] duration-300 ${colorClass}`}
+                  className={`transition-colors duration-300 ${colorClass}`}
                 >
                   {word.text}
                   {index < STATEMENT_WORDS.length - 1 ? " " : ""}
@@ -141,7 +141,7 @@ export function WordHighlightMoment() {
           </p>
         </div>
 
-        <ol className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
           {MECHANISM_STEPS.map((step) => (
             <li
               key={step.number}
