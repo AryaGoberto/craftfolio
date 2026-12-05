@@ -55,10 +55,6 @@ export const metadata: Metadata = {
   title: "Craftfolio: Pembuat CV ATS sekelas LaTeX untuk pelamar kerja",
   description:
     "Susun CV satu kolom dengan Master Profile, ATS X-Ray asli, dan PDF 100% selectable text langsung di browser tanpa menulis kode LaTeX.",
-  icons: {
-    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
-    shortcut: "/logo.svg",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
