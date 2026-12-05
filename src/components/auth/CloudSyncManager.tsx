@@ -54,6 +54,8 @@ async function hydrateAndMergeCloudWorkspace(
   hydratingUid = profile.uid;
   setCloudSyncStatus("syncing");
 
+  let stage: "fetch" | "save" = "fetch";
+
   try {
     const {
       buildMergedWorkspaceState,
@@ -88,6 +90,7 @@ async function hydrateAndMergeCloudWorkspace(
     }
 
     if (toUploadIds.length > 0 || !cloudSnapshot.meta) {
+      stage = "save";
       await saveUserWorkspaceToCloud(profile, workspace, toUploadIds);
     }
 
@@ -98,7 +101,10 @@ async function hydrateAndMergeCloudWorkspace(
     }
     setCloudSyncStatus("synced");
   } catch (err) {
-    console.error("[Craftfolio CloudSync] Initial hydration failed:", err);
+    console.error(
+      `[Craftfolio CloudSync] Initial hydration failed (stage=${stage}):`,
+      err
+    );
     const { mapFirestoreSyncError } = await import(
       "@/lib/firebase/firestore-sync"
     );

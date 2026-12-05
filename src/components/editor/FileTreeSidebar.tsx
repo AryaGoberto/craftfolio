@@ -26,6 +26,8 @@ import {
   FileText,
   FileUp,
   GripVertical,
+  Languages,
+  Loader2,
   MoreVertical,
   Pencil,
   Plus,
@@ -33,6 +35,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { translateAndDuplicateDocument } from "@/lib/ai/translate-client";
+import type { AppLanguage } from "@/lib/i18n";
 import {
   syncFileOrder,
   syncOpenTabs,
@@ -102,12 +106,12 @@ function SortableFileRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group flex items-center gap-1 rounded-md px-1.5 py-1.5 text-[12.5px] transition-colors ${
+      className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px] transition-colors ${
         isDragging ? "shadow-md z-20 opacity-90" : ""
       } ${
         isActive
-          ? "bg-ui-primary text-white font-medium"
-          : "text-ui-text-secondary hover:bg-ui-border/70 hover:text-ui-text"
+          ? "bg-ui-subtle text-ui-text font-medium border border-ui-border-strong/70"
+          : "text-ui-text-secondary hover:bg-ui-subtle/60 hover:text-ui-text border border-transparent"
       }`}
     >
       <button
@@ -118,7 +122,7 @@ function SortableFileRow({
         title="Seret untuk ubah urutan file"
         className={`p-0.5 rounded cursor-grab active:cursor-grabbing shrink-0 transition-opacity ${
           isActive
-            ? "text-white/70 hover:text-white opacity-70 group-hover:opacity-100"
+            ? "text-ui-text-muted hover:text-ui-text opacity-70 group-hover:opacity-100"
             : "text-ui-text-placeholder hover:text-ui-text-secondary opacity-0 group-hover:opacity-100 focus:opacity-100"
         }`}
       >
@@ -129,7 +133,7 @@ function SortableFileRow({
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <FileText
             className={`w-3.5 h-3.5 shrink-0 ${
-              isActive ? "text-white/80" : "text-ui-text-secondary"
+              isActive ? "text-ui-link" : "text-ui-text-secondary"
             }`}
           />
           <input
@@ -176,7 +180,7 @@ function SortableFileRow({
         >
           <FileText
             className={`w-3.5 h-3.5 shrink-0 ${
-              isActive ? "text-white/80" : "text-ui-text-secondary"
+              isActive ? "text-ui-link" : "text-ui-text-muted"
             }`}
           />
           <span className="truncate flex-1">{title || "Tanpa Judul"}</span>
@@ -200,7 +204,7 @@ function SortableFileRow({
           title="Aksi file"
           className={`p-1 rounded shrink-0 transition-colors ${
             isActive
-              ? "text-white/80 hover:text-white hover:bg-ui-card/15"
+              ? "text-ui-text-secondary hover:text-ui-text hover:bg-ui-card/80"
               : "text-ui-text-placeholder hover:text-ui-text hover:bg-ui-card/80 opacity-0 group-hover:opacity-100 focus:opacity-100"
           }`}
         >
@@ -239,6 +243,7 @@ export function FileTreeSidebar({
   const [draftTitle, setDraftTitle] = useState("");
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [translatingDocId, setTranslatingDocId] = useState<string | null>(null);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -366,8 +371,8 @@ export function FileTreeSidebar({
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
-    const menuHeight = 232;
-    const menuWidth = 176;
+    const menuHeight = 312;
+    const menuWidth = 224;
     const top = Math.min(rect.bottom + 4, window.innerHeight - menuHeight - 8);
     const left = Math.min(rect.left, window.innerWidth - menuWidth - 8);
     setContextMenu({
@@ -377,20 +382,45 @@ export function FileTreeSidebar({
     });
   };
 
+  const handleTranslateDoc = async (docId: string, targetLang: AppLanguage) => {
+    const targetDoc = documents[docId];
+    if (!targetDoc || translatingDocId) return;
+    setContextMenu(null);
+
+    if (!authUser) {
+      openAuthModal(
+        "Masuk atau buat akun gratis untuk menerjemahkan CV lengkap (ID ↔ EN) secara otomatis."
+      );
+      return;
+    }
+
+    setTranslatingDocId(docId);
+    const res = await translateAndDuplicateDocument(targetDoc, targetLang);
+    setTranslatingDocId(null);
+
+    if (!res.ok) {
+      if (res.needsAuth) {
+        openAuthModal(res.error);
+      } else {
+        showError(res.error);
+      }
+    }
+  };
+
   const handleSelectFile = (docId: string) => {
     openTab(docId);
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+    if (typeof window !== "undefined" && window.innerWidth < 1280) {
       toggleFileTree(false);
     }
   };
 
   return (
     <>
-      {/* Mobile Backdrop with smooth fade-in / fade-out */}
+      {/* Mobile / Tablet / Small-Laptop Backdrop */}
       <div
         onClick={() => toggleFileTree(false)}
         aria-hidden="true"
-        className={`fixed inset-0 bg-black/25 z-30 lg:hidden transition-opacity duration-200 ease-out motion-reduce:duration-100 ${
+        className={`fixed inset-0 bg-black/25 z-30 xl:hidden transition-opacity duration-200 ease-out motion-reduce:duration-100 ${
           isFileTreeOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
@@ -401,10 +431,10 @@ export function FileTreeSidebar({
         aria-label="File Tree CV"
         aria-hidden={!isFileTreeOpen}
         inert={!isFileTreeOpen ? true : undefined}
-        className={`fixed inset-y-0 left-0 z-40 lg:static lg:z-auto h-full shrink-0 select-none overflow-hidden bg-ui-subtle border-r border-ui-border shadow-lg lg:shadow-none transition-[width,opacity,transform,border-color] duration-200 ease-out motion-reduce:duration-100 ${
+        className={`fixed inset-y-0 left-0 z-40 xl:static xl:z-auto h-full shrink-0 select-none overflow-hidden bg-ui-subtle border-r border-ui-border shadow-lg xl:shadow-none transition-[width,opacity,transform,border-color] duration-200 ease-out motion-reduce:duration-100 ${
           isFileTreeOpen
             ? "w-60 opacity-100 translate-x-0 pointer-events-auto"
-            : "w-60 lg:w-0 opacity-0 -translate-x-3 lg:translate-x-0 lg:border-r-0 pointer-events-none"
+            : "w-60 xl:w-0 opacity-0 -translate-x-3 xl:translate-x-0 xl:border-r-0 pointer-events-none"
         }`}
       >
         <div className="w-60 h-full flex flex-col">
@@ -531,14 +561,21 @@ export function FileTreeSidebar({
 
         {/* Footer */}
         <div className="px-2.5 py-2 border-t border-ui-border bg-ui-panel shrink-0">
-          {importError ? (
+          {translatingDocId ? (
+            <p className="text-[11px] text-ui-link leading-snug inline-flex items-center gap-1.5 font-medium">
+              <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+              Menerjemahkan salinan CV...
+            </p>
+          ) : importError ? (
             <p className="text-[11px] text-ui-error leading-snug">
               {importError}
             </p>
           ) : (
-            <div className="flex items-center justify-between text-[10.5px] text-ui-text-muted">
+            <div className="flex items-center justify-between text-[11px] text-ui-text-muted">
               <span>Klik ganda untuk rename</span>
-              <span className="font-mono">Ctrl+B</span>
+              <kbd className="px-1.5 py-0.5 rounded border border-ui-border bg-ui-subtle font-mono text-[10.5px] text-ui-text-secondary">
+                Ctrl+B
+              </kbd>
             </div>
           )}
         </div>
@@ -559,7 +596,7 @@ export function FileTreeSidebar({
           ref={menuRef}
           role="menu"
           style={{ top: contextMenu.top, left: contextMenu.left }}
-          className="fixed w-44 bg-ui-card border border-ui-border rounded-lg shadow-xl py-1 z-50 text-[12px]"
+          className="fixed w-56 bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] py-1 z-50 text-[12.5px]"
         >
           <button
             type="button"
@@ -589,6 +626,26 @@ export function FileTreeSidebar({
             <Copy className="w-3.5 h-3.5 text-ui-text-secondary" />
             Duplikasi CV
           </button>
+          {(menuTargetDoc.language === "id"
+            ? (["en", "id"] as const)
+            : (["id", "en"] as const)
+          ).map((targetLang) => (
+            <button
+              key={targetLang}
+              type="button"
+              role="menuitem"
+              disabled={Boolean(translatingDocId)}
+              onClick={() => void handleTranslateDoc(menuTargetDoc.id, targetLang)}
+              className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-2 text-ui-text"
+            >
+              <Languages className="w-3.5 h-3.5 text-ui-link shrink-0" />
+              <span className="truncate">
+                {targetLang === "en"
+                  ? "Terjemahkan ke English (_en)"
+                  : "Terjemahkan ke Indonesia (_id)"}
+              </span>
+            </button>
+          ))}
           <button
             type="button"
             role="menuitem"

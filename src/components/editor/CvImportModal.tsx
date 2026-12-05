@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  BriefcaseBusiness,
   CheckCircle2,
   FileJson,
   FileText,
@@ -11,7 +12,11 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { extractResumeFileText } from "@/lib/cv-file-extractor";
+import {
+  cleanLinkedInExtractedText,
+  extractResumeFileText,
+  validateImportFileForMode,
+} from "@/lib/cv-file-extractor";
 import { postAuthenticatedAiJson } from "@/lib/ai/client-fetch";
 import { emitFoldyEvent } from "@/lib/foldy-events";
 import { useFoldyPrefs } from "@/lib/foldy-prefs";
@@ -19,9 +24,172 @@ import type { ResumeDocument } from "@/lib/schemas/resume";
 import { useResumeStore } from "@/store/use-resume-store";
 import { FoldyMascot } from "@/components/mascot/FoldyMascot";
 
-export type ImportTabMode = "file" | "paste" | "json";
+export type ImportTabMode = "file" | "paste" | "linkedin" | "json";
 
-const MAX_JSON_FILE_BYTES = 2 * 1024 * 1024;
+function hasTransferFiles(dataTransfer: DataTransfer | null): boolean {
+  return Boolean(
+    dataTransfer?.types && Array.from(dataTransfer.types).includes("Files")
+  );
+}
+
+interface FileDropZoneProps {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  accept: string;
+  disabled: boolean;
+  isBusy: boolean;
+  icon: React.ReactNode;
+  title: string;
+  dragTitle: string;
+  description?: string;
+  buttonLabel: string;
+  buttonIcon: React.ReactNode;
+  buttonVariant?: "secondary" | "primary";
+  compact?: boolean;
+  onFileSelected: (file: File) => void;
+}
+
+/**
+ * Reusable accessible file picker + HTML5 drag-and-drop dropzone using a
+ * drag-enter depth counter so hovering child elements never flickers.
+ */
+function FileDropZone({
+  inputRef,
+  accept,
+  disabled,
+  isBusy,
+  icon,
+  title,
+  dragTitle,
+  description,
+  buttonLabel,
+  buttonIcon,
+  buttonVariant = "secondary",
+  compact = false,
+  onFileSelected,
+}: FileDropZoneProps) {
+  const dragDepthRef = useRef(0);
+  const [isDragActive, setIsDragActive] = useState(false);
+
+  const resetDrag = () => {
+    dragDepthRef.current = 0;
+    setIsDragActive(false);
+  };
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    if (!disabled) {
+      setIsDragActive(true);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = disabled ? "none" : "copy";
+    if (!disabled && !isDragActive) {
+      setIsDragActive(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDragActive(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    resetDrag();
+    if (disabled) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      onFileSelected(file);
+    }
+  };
+
+  const handleSurfaceClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    inputRef.current?.click();
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      onFileSelected(file);
+    }
+    e.target.value = "";
+  };
+
+  return (
+    <div
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      onClick={handleSurfaceClick}
+      data-drag-active={isDragActive ? "true" : "false"}
+      className={`border border-dashed rounded-lg text-center transition-colors ${
+        compact ? "p-4 space-y-2.5" : "p-5 sm:p-6 space-y-2.5"
+      } ${
+        disabled ? "opacity-75 cursor-not-allowed" : "cursor-pointer"
+      } ${
+        isDragActive
+          ? "border-ui-primary bg-ui-primary-soft/60 ring-2 ring-ui-primary/20"
+          : "border-ui-border-strong bg-ui-panel hover:border-ui-primary/60"
+      }`}
+    >
+      <div
+        className={`w-9 h-9 rounded-full border mx-auto flex items-center justify-center transition-colors ${
+          isDragActive
+            ? "bg-ui-primary border-ui-primary text-white"
+            : "bg-ui-card border-ui-border text-ui-link"
+        }`}
+      >
+        {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : icon}
+      </div>
+      <div className="space-y-0.5">
+        <p className="text-[12.5px] font-medium text-ui-text">
+          {isDragActive ? dragTitle : title}
+        </p>
+        {description && (
+          <p className="text-[11px] text-ui-text-secondary">{description}</p>
+        )}
+      </div>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()}
+        className={
+          buttonVariant === "primary"
+            ? "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-ui-primary hover:bg-ui-primary-hover disabled:opacity-50 text-white text-[12px] font-medium transition-colors"
+            : "inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-ui-card border border-ui-border hover:bg-ui-subtle disabled:opacity-50 text-[12px] font-medium text-ui-text transition-colors"
+        }
+      >
+        {buttonIcon}
+        {buttonLabel}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        onClick={(e) => e.stopPropagation()}
+        onChange={handleInputChange}
+        className="hidden"
+      />
+    </div>
+  );
+}
 
 const IMPORT_TABS: Array<{ id: ImportTabMode; label: string; tabId: string; panelId: string }> = [
   {
@@ -35,6 +203,12 @@ const IMPORT_TABS: Array<{ id: ImportTabMode; label: string; tabId: string; pane
     label: "Tempel Teks",
     tabId: "import-tab-paste",
     panelId: "import-panel-paste",
+  },
+  {
+    id: "linkedin",
+    label: "Dari LinkedIn",
+    tabId: "import-tab-linkedin",
+    panelId: "import-panel-linkedin",
   },
   {
     id: "json",
@@ -85,9 +259,11 @@ export function CvImportModal({
   const tabRefs = useRef<Record<ImportTabMode, HTMLButtonElement | null>>({
     file: null,
     paste: null,
+    linkedin: null,
     json: null,
   });
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const linkedinPdfInputRef = useRef<HTMLInputElement>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
 
   const [inputMode, setInputMode] = useState<ImportTabMode>(initialMode);
@@ -206,9 +382,14 @@ export function CvImportModal({
     }
   };
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processCvFile = async (file: File, mode: "file" | "linkedin") => {
+    if (isReadingFile || isParsingAi) return;
+
+    const validationError = validateImportFileForMode(file, mode);
+    if (validationError) {
+      setErrorMessage(validationError);
+      return;
+    }
 
     setErrorMessage(null);
     setParsedDoc(null);
@@ -217,7 +398,7 @@ export function CvImportModal({
 
     try {
       const text = await extractResumeFileText(file);
-      setRawText(text);
+      setRawText(mode === "linkedin" ? cleanLinkedInExtractedText(text) : text);
     } catch (err) {
       setRawText("");
       setErrorMessage(
@@ -227,23 +408,19 @@ export function CvImportModal({
       );
     } finally {
       setIsReadingFile(false);
-      e.target.value = "";
     }
   };
 
-  const handleJsonFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processJsonFile = async (file: File) => {
+    if (isReadingJson) return;
 
-    setErrorMessage(null);
-    if (file.size > MAX_JSON_FILE_BYTES) {
-      setErrorMessage("Ukuran file JSON melebihi batas maksimal (2 MB).");
-      e.target.value = "";
+    const validationError = validateImportFileForMode(file, "json");
+    if (validationError) {
+      setErrorMessage(validationError);
       return;
     }
 
+    setErrorMessage(null);
     setIsReadingJson(true);
     try {
       const text = await file.text();
@@ -261,7 +438,6 @@ export function CvImportModal({
       setErrorMessage("Gagal membaca file .json yang dipilih.");
     } finally {
       setIsReadingJson(false);
-      e.target.value = "";
     }
   };
 
@@ -292,6 +468,7 @@ export function CvImportModal({
       }>("/api/ai/parse-cv", {
         rawText: trimmed,
         preferredLanguage,
+        source: inputMode === "linkedin" ? "linkedin" : "cv",
       });
 
       if (status === 401) {
@@ -384,6 +561,16 @@ export function CvImportModal({
       onClose={handleNativeClose}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
+      onDragOver={(e) => {
+        if (hasTransferFiles(e.dataTransfer)) {
+          e.preventDefault();
+        }
+      }}
+      onDrop={(e) => {
+        if (hasTransferFiles(e.dataTransfer)) {
+          e.preventDefault();
+        }
+      }}
       {...({ closedby: "any" } as Record<string, string>)}
       className="craftfolio-dialog m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[88vh] p-0 bg-ui-card border border-ui-border rounded-lg shadow-xl text-ui-text overflow-hidden"
     >
@@ -471,88 +658,109 @@ export function CvImportModal({
                 className="space-y-4"
               >
                 {inputMode === "file" && (
-                  <div className="border border-dashed border-ui-border-strong bg-ui-panel rounded-lg p-5 text-center space-y-2.5">
-                    <div className="w-9 h-9 rounded-full bg-ui-card border border-ui-border mx-auto flex items-center justify-center text-ui-link">
-                      {isReadingFile ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <FileUp className="w-4 h-4" />
-                      )}
+                  <FileDropZone
+                    key="drop-file"
+                    inputRef={fileInputRef}
+                    accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                    disabled={isReadingFile || isParsingAi}
+                    isBusy={isReadingFile}
+                    icon={<FileUp className="w-4 h-4" />}
+                    title={
+                      selectedFileName ||
+                      "Seret & lepas file CV (.pdf, .docx, .txt) di sini"
+                    }
+                    dragTitle="Lepaskan file CV untuk membaca isinya..."
+                    description="Atau klik area ini / tombol di bawah. Teks diekstrak di browser Anda sebelum dipetakan oleh Gemini AI."
+                    buttonLabel={
+                      selectedFileName ? "Ganti File" : "Pilih File CV"
+                    }
+                    buttonIcon={<FileText className="w-3.5 h-3.5" />}
+                    onFileSelected={(file) => void processCvFile(file, "file")}
+                  />
+                )}
+
+                {inputMode === "linkedin" && (
+                  <div className="space-y-3">
+                    <div className="bg-ui-panel border border-ui-border rounded-lg p-3.5 space-y-2.5">
+                      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ui-text">
+                        <BriefcaseBusiness className="w-4 h-4 text-ui-link shrink-0" />
+                        <span>Cara Cepat Ekstrak Profil LinkedIn (Gratis &amp; Akurat)</span>
+                      </div>
+                      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-ui-text-secondary">
+                        <li className="bg-ui-card border border-ui-border rounded-md p-2">
+                          <span className="font-mono font-semibold text-ui-link">01.</span>{" "}
+                          Buka halaman profil LinkedIn Anda, lalu klik tombol <strong>Lainnya / More</strong>.
+                        </li>
+                        <li className="bg-ui-card border border-ui-border rounded-md p-2">
+                          <span className="font-mono font-semibold text-ui-link">02.</span>{" "}
+                          Pilih <strong>Simpan ke PDF / Save to PDF</strong> untuk mengunduh profil lengkap.
+                        </li>
+                        <li className="bg-ui-card border border-ui-border rounded-md p-2">
+                          <span className="font-mono font-semibold text-ui-link">03.</span>{" "}
+                          Seret atau unggah PDF tersebut di bawah (atau salin-tempel teks profil langsung).
+                        </li>
+                      </ol>
                     </div>
-                    <div className="space-y-0.5">
-                      <p className="text-[12.5px] font-medium text-ui-text">
-                        {selectedFileName
-                          ? selectedFileName
-                          : "Pilih file CV (.pdf, .docx, atau .txt)"}
-                      </p>
-                      <p className="text-[11px] text-ui-text-secondary">
-                        Teks diekstrak di browser Anda sebelum dipetakan oleh Gemini AI ke struktur form (termasuk sub-header kustom).
-                      </p>
-                    </div>
-                    <button
-                      type="button"
+
+                    <FileDropZone
+                      key="drop-linkedin"
+                      inputRef={linkedinPdfInputRef}
+                      accept=".pdf,application/pdf"
                       disabled={isReadingFile || isParsingAi}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-ui-card border border-ui-border hover:bg-ui-subtle text-[12px] font-medium text-ui-text"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      {selectedFileName ? "Ganti File" : "Pilih File CV"}
-                    </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-                      onChange={handleFileChange}
-                      className="hidden"
+                      isBusy={isReadingFile}
+                      compact
+                      icon={<FileUp className="w-4 h-4" />}
+                      title={
+                        selectedFileName ||
+                        "Seret & lepas PDF LinkedIn di sini, atau pilih file"
+                      }
+                      dragTitle="Lepaskan PDF LinkedIn untuk diekstrak..."
+                      buttonLabel={
+                        selectedFileName
+                          ? "Ganti PDF LinkedIn"
+                          : "Pilih PDF LinkedIn"
+                      }
+                      buttonIcon={<FileUp className="w-3.5 h-3.5" />}
+                      onFileSelected={(file) =>
+                        void processCvFile(file, "linkedin")
+                      }
                     />
                   </div>
                 )}
 
                 {inputMode === "json" && (
-                  <div className="border border-dashed border-ui-border-strong bg-ui-panel rounded-lg p-6 text-center space-y-3">
-                    <div className="w-9 h-9 rounded-full bg-ui-card border border-ui-border mx-auto flex items-center justify-center text-ui-link">
-                      {isReadingJson ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <FileJson className="w-4 h-4" />
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-[13px] font-medium text-ui-text">
-                        Unggah File Backup JSON Craftfolio (.json)
-                      </p>
-                      <p className="text-[11.5px] text-ui-text-secondary">
-                        Impor instan tanpa AI dan tidak mengurangi kuota harian.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isReadingJson}
-                      onClick={() => jsonInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-ui-primary hover:bg-ui-primary-hover disabled:opacity-50 text-white text-[12px] font-medium transition-colors"
-                    >
-                      <FileJson className="w-3.5 h-3.5" />
-                      {isReadingJson ? "Membaca JSON..." : "Pilih File .json"}
-                    </button>
-                    <input
-                      ref={jsonInputRef}
-                      type="file"
-                      accept=".json,application/json"
-                      onChange={handleJsonFileChange}
-                      className="hidden"
-                    />
-                  </div>
+                  <FileDropZone
+                    key="drop-json"
+                    inputRef={jsonInputRef}
+                    accept=".json,application/json"
+                    disabled={isReadingJson}
+                    isBusy={isReadingJson}
+                    icon={<FileJson className="w-4 h-4" />}
+                    title="Seret & lepas file backup .json Craftfolio di sini"
+                    dragTitle="Lepaskan file .json untuk langsung mengimpor..."
+                    description="Atau klik area ini / tombol di bawah. Impor instan tanpa AI dan tidak mengurangi kuota harian."
+                    buttonLabel={
+                      isReadingJson ? "Membaca JSON..." : "Pilih File .json"
+                    }
+                    buttonIcon={<FileJson className="w-3.5 h-3.5" />}
+                    buttonVariant="primary"
+                    onFileSelected={(file) => void processJsonFile(file)}
+                  />
                 )}
 
                 {inputMode !== "json" &&
-                  (inputMode === "paste" || rawText.length > 0) && (
+                  (inputMode === "paste" ||
+                    inputMode === "linkedin" ||
+                    rawText.length > 0) && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] text-ui-text-secondary">
                         <label
                           htmlFor="cv-import-raw-text"
                           className="font-medium"
                         >
-                          Pratinjau Teks CV yang Akan Dipetakan
+                          {inputMode === "linkedin"
+                            ? "Teks Profil LinkedIn (dari PDF atau Tempel Langsung)"
+                            : "Pratinjau Teks CV yang Akan Dipetakan"}
                         </label>
                         <span className="font-mono">
                           {rawText.length} karakter
@@ -560,10 +768,14 @@ export function CvImportModal({
                       </div>
                       <textarea
                         id="cv-import-raw-text"
-                        rows={7}
+                        rows={inputMode === "linkedin" ? 5 : 7}
                         value={rawText}
                         onChange={(e) => setRawText(e.target.value)}
-                        placeholder="Tempel seluruh teks dari CV lama Anda di sini..."
+                        placeholder={
+                          inputMode === "linkedin"
+                            ? "Teks PDF LinkedIn akan muncul otomatis di sini, atau tempel teks dari halaman profil LinkedIn Anda..."
+                            : "Tempel seluruh teks dari CV lama Anda di sini..."
+                        }
                         className="w-full p-2.5 text-[12px] text-ui-text bg-ui-panel border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder"
                       />
                     </div>

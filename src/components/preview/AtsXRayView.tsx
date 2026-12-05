@@ -217,9 +217,9 @@ export function AtsXRayView({ doc }: { doc: ResumeDocument }) {
     !isExtracting && source === "pdf" && pdfText ? pdfText : fallbackText;
 
   return (
-    <div className="w-full max-w-[794px] bg-ui-card border border-ui-border rounded-lg shadow-sm p-6">
-      <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-ui-divider">
-        <div>
+    <div className="w-full max-w-[794px] bg-ui-card border border-ui-border rounded-lg shadow-sm p-4 sm:p-6">
+      <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 sm:gap-3 pb-3 mb-4 border-b border-ui-divider">
+        <div className="min-w-0">
           <h3 className="text-[13px] font-semibold text-ui-text">
             ATS X-Ray — Ekstraksi Teks Linear PDF
           </h3>
@@ -244,7 +244,7 @@ export function AtsXRayView({ doc }: { doc: ResumeDocument }) {
           </span>
         )}
       </div>
-      <pre className="text-[12px] leading-relaxed font-mono text-ui-text whitespace-pre-wrap break-words bg-ui-panel border border-ui-border rounded-md p-4">
+      <pre className="text-[11.5px] sm:text-[12px] leading-relaxed font-mono text-ui-text whitespace-pre-wrap break-words bg-ui-panel border border-ui-border rounded-md p-3 sm:p-4">
         {displayedText}
       </pre>
     </div>

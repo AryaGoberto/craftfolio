@@ -8,14 +8,13 @@ export function LandingFoldyCtaBadge() {
   if (prefs.visibility === "hidden") return null;
 
   return (
-    <div className="flex justify-start">
+    <div className="flex justify-start" aria-hidden="true">
       <FoldyMascot
         mood="happy"
         size="sm"
         engine="ambient"
-        interactiveClick
         showShadow
-        ariaLabel="Foldy menyemangati untuk mulai membuat CV"
+        ariaLabel=""
       />
     </div>
   );

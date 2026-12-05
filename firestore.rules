@@ -57,24 +57,6 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid;
-    }
-
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == resource.data.uid;
-    }
-
-    function hasRequiredFields(data, fields) {
-      return data.keys().hasAll(fields);
-    }
-
-    function hasOnlyAllowedFields(data, fields) {
-      return data.keys().hasOnly(fields);
-    }
-
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
@@ -96,32 +78,21 @@ service cloud.firestore {
       return listVal is list && listVal.size() <= maxSize;
     }
 
-    function isValidOptionalString(data, field, maxLen) {
-      return !(field in data) ||
-        (data[field] is string && data[field].size() <= maxLen);
-    }
-
     // ===============================================================
     // Domain Validators (Called in BOTH create and update rules)
+    // Note: Keep expression count well below Cloud Firestore's 1,000
+    // expressions-per-request limit by checking map.size() + key presence
+    // instead of repeated keys().hasAll() / keys().hasOnly() list scans.
     // ===============================================================
 
     function isValidUserWorkspace(data, userId) {
-      return hasRequiredFields(data, [
-          'uid',
-          'activeDocumentId',
-          'openTabIds',
-          'fileOrder',
-          'updatedAt'
-        ]) &&
-        hasOnlyAllowedFields(data, [
-          'uid',
-          'email',
-          'displayName',
-          'activeDocumentId',
-          'openTabIds',
-          'fileOrder',
-          'updatedAt'
-        ]) &&
+      return data is map &&
+        'uid' in data &&
+        'activeDocumentId' in data &&
+        'openTabIds' in data &&
+        'fileOrder' in data &&
+        'updatedAt' in data &&
+        data.size() == (5 + ('email' in data ? 1 : 0) + ('displayName' in data ? 1 : 0)) &&
         data.uid is string && data.uid == userId &&
         (!('email' in data) || data.email == null || isValidEmail(data.email)) &&
         (!('displayName' in data) || data.displayName == null ||
@@ -134,93 +105,54 @@ service cloud.firestore {
 
     function isValidResumeConfig(config) {
       return config is map &&
-        hasRequiredFields(config, [
-          'templateId',
-          'paperSize',
-          'density',
-          'fontFamily',
-          'targetPages',
-          'sectionOrder'
-        ]) &&
-        hasOnlyAllowedFields(config, [
-          'templateId',
-          'paperSize',
-          'density',
-          'fontFamily',
-          'targetPages',
-          'sectionOrder'
-        ]) &&
+        config.size() == 6 &&
         config.templateId in ['classic-latex', 'modern-minimal', 'compact', 'executive'] &&
         config.paperSize in ['A4', 'LETTER'] &&
         config.density in ['compact', 'normal', 'relaxed'] &&
         config.fontFamily in ['inter', 'roboto', 'serif', 'georgia'] &&
         config.targetPages is int && config.targetPages in [1, 2] &&
-        isValidList(config.sectionOrder, 50);
+        config.sectionOrder is list && config.sectionOrder.size() <= 50;
+    }
+
+    function isValidResumeSummary(summary) {
+      return summary is map &&
+        summary.size() == 2 &&
+        summary.text is string && summary.text.size() <= 5000 &&
+        summary.isVisible is bool;
     }
 
     function isValidResumeBasics(basics) {
       return basics is map &&
-        hasRequiredFields(basics, [
-          'fullName',
-          'email',
-          'links',
-          'summary'
-        ]) &&
-        hasOnlyAllowedFields(basics, [
-          'fullName',
-          'headline',
-          'email',
-          'phone',
-          'location',
-          'links',
-          'summary'
-        ]) &&
+        'fullName' in basics &&
+        'email' in basics &&
+        'links' in basics &&
+        'summary' in basics &&
+        basics.size() == (
+          4 +
+          ('headline' in basics ? 1 : 0) +
+          ('phone' in basics ? 1 : 0) +
+          ('location' in basics ? 1 : 0)
+        ) &&
         basics.fullName is string && basics.fullName.size() <= 200 &&
-        isValidOptionalString(basics, 'headline', 250) &&
+        (!('headline' in basics) || (basics.headline is string && basics.headline.size() <= 250)) &&
         basics.email is string && basics.email.size() <= 254 &&
-        isValidOptionalString(basics, 'phone', 64) &&
-        isValidOptionalString(basics, 'location', 200) &&
-        isValidList(basics.links, 20) &&
-        basics.summary is map &&
-        hasRequiredFields(basics.summary, ['text', 'isVisible']) &&
-        hasOnlyAllowedFields(basics.summary, ['text', 'isVisible']) &&
-        basics.summary.text is string && basics.summary.text.size() <= 5000 &&
-        basics.summary.isVisible is bool;
+        (!('phone' in basics) || (basics.phone is string && basics.phone.size() <= 64)) &&
+        (!('location' in basics) || (basics.location is string && basics.location.size() <= 200)) &&
+        basics.links is list && basics.links.size() <= 20 &&
+        isValidResumeSummary(basics.summary);
     }
 
     function isValidSectionGroup(group, maxItems) {
       return group is map &&
-        hasRequiredFields(group, ['title', 'isVisible', 'items']) &&
-        hasOnlyAllowedFields(group, ['title', 'isVisible', 'items']) &&
+        group.size() == 3 &&
         group.title is string && group.title.size() <= 150 &&
         group.isVisible is bool &&
-        isValidList(group.items, maxItems);
+        group.items is list && group.items.size() <= maxItems;
     }
 
     function isValidResumeSections(sections) {
       return sections is map &&
-        hasRequiredFields(sections, [
-          'experience',
-          'education',
-          'projects',
-          'skills',
-          'certifications',
-          'awards',
-          'volunteering',
-          'languages',
-          'customSections'
-        ]) &&
-        hasOnlyAllowedFields(sections, [
-          'experience',
-          'education',
-          'projects',
-          'skills',
-          'certifications',
-          'awards',
-          'volunteering',
-          'languages',
-          'customSections'
-        ]) &&
+        sections.size() == 9 &&
         isValidSectionGroup(sections.experience, 50) &&
         isValidSectionGroup(sections.education, 30) &&
         isValidSectionGroup(sections.projects, 50) &&
@@ -229,41 +161,17 @@ service cloud.firestore {
         isValidSectionGroup(sections.awards, 50) &&
         isValidSectionGroup(sections.volunteering, 50) &&
         isValidSectionGroup(sections.languages, 30) &&
-        isValidList(sections.customSections, 20);
+        sections.customSections is list && sections.customSections.size() <= 20;
     }
 
     function isValidResume(data, userId, resumeId) {
       return data is map &&
-        hasRequiredFields(data, [
-          'id',
-          'schemaVersion',
-          'userId',
-          'title',
-          'language',
-          'createdAt',
-          'updatedAt',
-          'config',
-          'basics',
-          'sections'
-        ]) &&
-        hasOnlyAllowedFields(data, [
-          'id',
-          'schemaVersion',
-          'userId',
-          'title',
-          'targetRole',
-          'language',
-          'createdAt',
-          'updatedAt',
-          'config',
-          'basics',
-          'sections'
-        ]) &&
+        data.size() == ('targetRole' in data ? 11 : 10) &&
         data.id is string && data.id == resumeId && data.id.size() > 0 && data.id.size() <= 128 &&
         data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
         data.userId is string && data.userId == userId &&
         data.title is string && data.title.size() <= 200 &&
-        isValidOptionalString(data, 'targetRole', 200) &&
+        (!('targetRole' in data) || (data.targetRole is string && data.targetRole.size() <= 200)) &&
         data.language in ['id', 'en'] &&
         isValidDateString(data.createdAt) &&
         isValidDateString(data.updatedAt) &&
@@ -273,28 +181,20 @@ service cloud.firestore {
     }
 
     function isValidResumeVersion(data, userId, resumeId, versionId) {
+      let snap = data.snapshot;
       return data is map &&
-        hasRequiredFields(data, [
-          'id',
-          'resumeId',
-          'userId',
-          'createdAt',
-          'snapshot'
-        ]) &&
-        hasOnlyAllowedFields(data, [
-          'id',
-          'resumeId',
-          'userId',
-          'createdAt',
-          'label',
-          'snapshot'
-        ]) &&
+        'id' in data &&
+        'resumeId' in data &&
+        'userId' in data &&
+        'createdAt' in data &&
+        'snapshot' in data &&
+        data.size() == ('label' in data ? 6 : 5) &&
         data.id is string && data.id == versionId && data.id.size() > 0 && data.id.size() <= 128 &&
         data.resumeId is string && data.resumeId == resumeId &&
         data.userId is string && data.userId == userId &&
         (data.createdAt is timestamp || isValidDateString(data.createdAt)) &&
-        isValidOptionalString(data, 'label', 200) &&
-        isValidResume(data.snapshot, userId, resumeId);
+        (!('label' in data) || (data.label is string && data.label.size() <= 200)) &&
+        isValidResume(snap, userId, resumeId);
     }
 
     // ===============================================================
@@ -305,11 +205,9 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isOwner(userId);
       allow create: if isOwner(userId) &&
-        uidUnchanged() &&
         isValidUserWorkspace(request.resource.data, userId);
       allow update: if isOwner(userId) &&
-        uidNotModified() &&
-        areImmutableFieldsUnchanged(['uid']) &&
+        (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid) &&
         isValidUserWorkspace(request.resource.data, userId);
       allow delete: if isOwner(userId);
 
@@ -319,7 +217,8 @@ service cloud.firestore {
         allow create: if isOwner(userId) &&
           isValidResume(request.resource.data, userId, resumeId);
         allow update: if isOwner(userId) &&
-          areImmutableFieldsUnchanged(['id', 'userId']) &&
+          (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
+          (!('userId' in resource.data) || request.resource.data.userId == resource.data.userId) &&
           isValidResume(request.resource.data, userId, resumeId);
         allow delete: if isOwner(userId);
 

@@ -24,6 +24,7 @@ const funnelDisplay = Funnel_Display({
 const geist = Geist({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  preload: false,
   variable: "--font-geist",
 });
 
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${inter.variable} ${funnelDisplay.variable} ${geist.variable} ${geistMono.variable} ${roboto.variable} ${merriweather.variable} h-full antialiased`}
+      className={`${inter.variable} ${funnelDisplay.variable} ${geist.variable} ${geistMono.variable} ${roboto.variable} ${merriweather.variable} h-full antialiased scroll-pt-24`}
     >
       <head>
         <script

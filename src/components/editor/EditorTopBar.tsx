@@ -194,13 +194,13 @@ export function EditorTopBar({
   return (
     <header
       ref={headerRef}
-      className="h-12 px-3 sm:px-4 bg-ui-card border-b border-ui-border grid grid-cols-[1fr_auto_1fr] items-center gap-2 shrink-0 z-30"
+      className="h-12 px-2.5 sm:px-4 bg-ui-card border-b border-ui-border flex xl:grid xl:grid-cols-[1fr_auto_1fr] items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30"
     >
       {/* Left: Brand + Quiet Save Indicator */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <BrandLogo className="h-6 w-auto shrink-0" />
-          <span className="text-[14px] font-semibold tracking-[-0.01em] text-ui-text hidden sm:inline">
+          <span className="text-[14px] font-semibold tracking-[-0.01em] text-ui-text hidden md:inline">
             Craftfolio
           </span>
         </Link>
@@ -209,7 +209,7 @@ export function EditorTopBar({
           <button
             type="button"
             onClick={triggerManualSync}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded hover:bg-ui-subtle text-[11px] transition-colors shrink-0 ${
+            className={`hidden xl:inline-flex items-center gap-1.5 px-2 py-0.5 rounded hover:bg-ui-subtle text-[11px] transition-colors shrink-0 ${
               cloudSyncStatus === "error"
                 ? "text-ui-error font-medium"
                 : "text-ui-text-muted hover:text-ui-text"
@@ -238,7 +238,7 @@ export function EditorTopBar({
           </button>
         ) : (
           <span
-            className="hidden md:inline-flex items-center gap-1.5 pl-1 text-[11px] text-ui-text-muted shrink-0"
+            className="hidden xl:inline-flex items-center gap-1.5 pl-1 text-[11px] text-ui-text-muted shrink-0"
             title="Mode Guest: data hanya sementara di tab ini dan akan terhapus saat tab ditutup"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-ui-warning" />
@@ -248,26 +248,26 @@ export function EditorTopBar({
       </div>
 
       {/* Center: Single Unified Tool Strip (Tampilan | ATS | JD Match) */}
-      <div className="inline-flex items-center bg-ui-subtle p-0.5 rounded-lg border border-ui-border">
+      <div className="inline-flex items-center bg-ui-subtle p-0.5 rounded-lg border border-ui-border shrink-0">
         {/* Tampilan / Layout Popover */}
         <div className="relative">
           <button
             type="button"
             onClick={() => toggleMenu("layout")}
             title="Atur Template, Font, Spasi, dan Bahasa CV"
-            className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-[12px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 h-7 px-2 sm:px-2.5 rounded-md text-[12px] font-medium transition-colors ${
               openMenu === "layout"
                 ? "bg-ui-card text-ui-text shadow-2xs"
                 : "text-ui-text-secondary hover:text-ui-text hover:bg-ui-card/60"
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Tampilan</span>
+            <span className="hidden md:inline">Tampilan</span>
             <ChevronDown className="w-3 h-3 opacity-70" />
           </button>
 
           {openMenu === "layout" && (
-            <div className="absolute left-1/2 -translate-x-1/2 mt-2 w-64 bg-ui-card border border-ui-border rounded-lg shadow-xl p-3 space-y-3 z-50">
+            <div className="fixed inset-x-3 top-13 sm:inset-x-auto sm:top-auto sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:mt-2 sm:w-64 bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] p-3 space-y-3 z-50">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-[11px] font-medium text-ui-text-secondary">
@@ -395,11 +395,11 @@ export function EditorTopBar({
           type="button"
           onClick={onOpenAtsModal}
           title="Periksa Keterbacaan ATS"
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-card/60 transition-colors"
+          className="inline-flex items-center gap-1.5 h-7 px-2 sm:px-2.5 rounded-md text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-card/60 transition-colors"
         >
           <span className={`w-2 h-2 rounded-full ${atsDotColor}`} />
-          <span className="hidden sm:inline">{atsBadgeLabel}</span>
-          <span className="sm:hidden">ATS</span>
+          <span className="hidden md:inline">{atsBadgeLabel}</span>
+          <span className="md:hidden">ATS</span>
         </button>
 
         <span className="h-3.5 w-px bg-ui-border mx-0.5" />
@@ -409,10 +409,10 @@ export function EditorTopBar({
           type="button"
           onClick={onOpenJdModal}
           title="Cocokkan CV dengan Job Description"
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-card/60 transition-colors"
+          className="inline-flex items-center gap-1.5 h-7 px-2 sm:px-2.5 rounded-md text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-card/60 transition-colors"
         >
           <Target className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">JD Match</span>
+          <span className="hidden md:inline">JD Match</span>
         </button>
 
         {/* Living Foldy Coach Avatar (Zero Floating Widget — Anchored in Unified Strip) */}
@@ -438,7 +438,7 @@ export function EditorTopBar({
                   engine="ambient"
                   ariaLabel="Foldy ATS Coach"
                 />
-                <span className="hidden md:inline text-[11.5px]">Coach</span>
+                <span className="hidden lg:inline text-[11.5px]">Coach</span>
               </button>
 
               {openMenu === "foldy" && (
@@ -460,8 +460,10 @@ export function EditorTopBar({
       </div>
 
       {/* Right: Overflow Menu + Auth + Primary Download CTA */}
-      <div className="flex items-center justify-end gap-2 shrink-0">
-        <ColorSchemeToggle size="sm" />
+      <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+        <span className="hidden sm:inline-flex">
+          <ColorSchemeToggle size="sm" />
+        </span>
         {/* Overflow Menu (Undo/Redo, Galeri, Backup JSON, Sample, Reset) */}
         <div className="relative">
           <button
@@ -479,7 +481,7 @@ export function EditorTopBar({
           </button>
 
           {openMenu === "more" && (
-            <div className="absolute right-0 mt-1.5 w-56 bg-ui-card border border-ui-border rounded-lg shadow-xl p-1.5 z-50 text-[12px]">
+            <div className="absolute right-0 mt-1.5 w-56 bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] p-1.5 z-50 text-[12.5px]">
               <button
                 type="button"
                 disabled={!canUndo}
@@ -622,6 +624,11 @@ export function EditorTopBar({
                 )}
               </button>
 
+              <div className="sm:hidden flex items-center justify-between px-2.5 py-1.5 rounded">
+                <span className="text-[12px] text-ui-text">Tema Tampilan</span>
+                <ColorSchemeToggle size="sm" />
+              </div>
+
               <div className="my-1 border-t border-ui-divider" />
 
               <button
@@ -678,7 +685,7 @@ export function EditorTopBar({
             </button>
 
             {openMenu === "user" && (
-              <div className="absolute right-0 mt-1.5 w-60 bg-ui-card border border-ui-border rounded-lg shadow-xl p-2 z-50 text-[12px]">
+              <div className="absolute right-0 mt-1.5 w-60 bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] p-2 z-50 text-[12.5px]">
                 <div className="px-2 py-1.5 border-b border-ui-divider">
                   <p className="font-medium text-ui-text truncate">
                     {authUser.displayName || "Pengguna Craftfolio"}
@@ -749,12 +756,12 @@ export function EditorTopBar({
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onOpenAuthModal}
               title="Masuk untuk simpan ke Cloud"
-              className="inline-flex items-center h-8 px-2.5 sm:px-3 rounded-md text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle transition-colors"
+              className="inline-flex items-center h-8 px-2 sm:px-2.5 rounded-md text-[12px] font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle transition-colors"
             >
               Masuk
             </button>
@@ -762,7 +769,7 @@ export function EditorTopBar({
               type="button"
               onClick={() => openAuthModal(undefined, "signup")}
               title="Buat akun gratis untuk simpan ke Cloud & fitur AI"
-              className="hidden sm:inline-flex items-center h-8 px-2.5 rounded-md bg-ui-card border border-ui-border text-[12px] font-medium text-ui-text hover:bg-ui-subtle transition-colors"
+              className="hidden lg:inline-flex items-center h-8 px-2.5 rounded-md bg-ui-card border border-ui-border text-[12px] font-medium text-ui-text hover:bg-ui-subtle transition-colors"
             >
               Daftar
             </button>

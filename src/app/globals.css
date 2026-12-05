@@ -47,8 +47,13 @@
 
   --ui-text: #181917;
   --ui-text-secondary: #57564F;
-  --ui-text-muted: #78756C;
-  --ui-text-placeholder: #9C9A90;
+  --ui-text-muted: #6B6860;
+  --ui-text-placeholder: #7D7A71;
+
+  --hero-surface: #06140F;
+  --hero-glass: rgba(7, 26, 19, 0.84);
+  --hero-pill: rgba(11, 28, 22, 0.86);
+  --hero-accent: #6EE7B7;
 
   --ui-primary: #165B48;
   --ui-primary-hover: #114839;
@@ -141,8 +146,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-landing: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-funnel-display), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-landing: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif-academic: "CMU Serif", Georgia, serif;
   --font-serif-editorial: var(--font-merriweather), Georgia, serif;
@@ -194,9 +199,14 @@ body {
   color: var(--foreground);
 }
 
+::selection {
+  background-color: var(--ui-primary-soft);
+  color: var(--ui-primary-soft-text);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  body {
-    transition: background-color 150ms ease, color 150ms ease;
+  html {
+    scroll-behavior: smooth;
   }
 }
 
@@ -256,7 +266,7 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
 }
 
 /* ==========================================================================
-   Landing Page — Luminous Forest Sage Horizon, Motion & Micro-Interactions
+   Landing Page — Calm Editorial Forest Sage Motion & Micro-Interactions
    ========================================================================== */
 
 :root {
@@ -264,122 +274,30 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
   --taste-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Living atmospheric glow orbs drifting smoothly behind the hero */
-@keyframes taste-orb-drift-a {
-  0%,
-  100% {
-    transform: translate3d(-8%, 0%, 0) scale(1);
-    opacity: 0.65;
-  }
-  50% {
-    transform: translate3d(9%, -5%, 0) scale(1.12);
-    opacity: 0.92;
-  }
-}
-
-@keyframes taste-orb-drift-b {
-  0%,
-  100% {
-    transform: translate3d(7%, 2%, 0) scale(1.08);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(-9%, -4%, 0) scale(0.95);
-    opacity: 0.85;
-  }
-}
-
-@keyframes taste-horizon-sweep {
-  0%,
-  100% {
-    transform: translate3d(-10%, 0, 0) scaleX(0.96);
-    opacity: 0.5;
-  }
-  50% {
-    transform: translate3d(10%, 0, 0) scaleX(1.08);
-    opacity: 0.88;
-  }
-}
-
-.taste-orb-a {
-  animation: taste-orb-drift-a 11s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.taste-orb-b {
-  animation: taste-orb-drift-b 14s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.taste-horizon-sweep {
-  animation: taste-horizon-sweep 9s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-/* ATS X-Ray scanning laser beam inside showcase preview */
-@keyframes taste-scan-beam {
-  0% {
-    transform: translateY(-16px);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.95;
-  }
-  88% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateY(290px);
-    opacity: 0;
-  }
-}
-
-.taste-scan-beam {
-  animation: taste-scan-beam 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-/* Live pulsing status ring */
-@keyframes taste-pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-.taste-pulse-ring {
-  animation: taste-pulse-ring 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
 /* Tab panel & item reveal animation */
 @keyframes taste-panel-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .taste-panel-in {
-  animation: taste-panel-in 300ms var(--taste-ease-enter) both;
+  animation: taste-panel-in 240ms var(--taste-ease-enter) both;
 }
 
-/* Hero load-once kinetic entrance (blur-to-sharp rise) */
+/* Restrained editorial entrance (no heavy blur filter) */
 @keyframes taste-blur-rise {
   from {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(20px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    filter: blur(0px);
     transform: translateY(0);
   }
 }
@@ -387,32 +305,32 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
 @keyframes taste-window-rise {
   from {
     opacity: 0;
-    transform: translateY(32px) scale(0.97);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .taste-enter-1 {
-  animation: taste-blur-rise 720ms var(--taste-ease-enter) both;
+  animation: taste-blur-rise 520ms var(--taste-ease-enter) both;
 }
 
 .taste-enter-2 {
-  animation: taste-blur-rise 600ms var(--taste-ease-enter) 110ms both;
+  animation: taste-blur-rise 480ms var(--taste-ease-enter) 80ms both;
 }
 
 .taste-enter-3 {
-  animation: taste-blur-rise 560ms var(--taste-ease-enter) 200ms both;
+  animation: taste-blur-rise 460ms var(--taste-ease-enter) 140ms both;
 }
 
 .taste-enter-4 {
-  animation: taste-blur-rise 520ms var(--taste-ease-enter) 270ms both;
+  animation: taste-blur-rise 440ms var(--taste-ease-enter) 190ms both;
 }
 
 .taste-enter-media {
-  animation: taste-window-rise 850ms var(--taste-ease-enter) 240ms both;
+  animation: taste-window-rise 620ms var(--taste-ease-enter) 180ms both;
 }
 
 /* Pill Buttons: 1px lift on hover, 1px sink + 0.985 scale on active */
@@ -444,32 +362,31 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
   transform: translateY(1px) scale(0.985);
 }
 
-/* Linked Cards: 3px lift, stronger border, crisp shadow */
+/* Linked Cards: 3px lift, stronger border, crisp shadow (no background-color flash on theme switch) */
 .taste-card {
   transition:
     transform 200ms var(--taste-ease),
     border-color 200ms var(--taste-ease),
-    box-shadow 220ms var(--taste-ease),
-    background-color 200ms var(--taste-ease);
+    box-shadow 220ms var(--taste-ease);
 }
 
 .taste-card .taste-card-zoom {
-  transition: transform 520ms var(--taste-ease);
+  transition: transform 420ms var(--taste-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .taste-card:hover {
     transform: translateY(-3px);
     border-color: var(--ui-primary);
-    box-shadow: 0 20px 36px -20px rgba(22, 91, 72, 0.28);
+    box-shadow: 0 20px 36px -20px rgba(22, 91, 72, 0.24);
   }
 
   [data-color-scheme="dark"] .taste-card:hover {
-    box-shadow: 0 20px 36px -20px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 20px 36px -20px rgba(0, 0, 0, 0.6);
   }
 
   .taste-card:hover .taste-card-zoom {
-    transform: scale(1.03);
+    transform: scale(1.02);
   }
 }
 
@@ -484,7 +401,7 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -4px;
+  bottom: 2px;
   height: 1px;
   background-color: currentColor;
   transform: scaleX(0);
@@ -492,20 +409,19 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
   transition: transform 150ms var(--taste-ease);
 }
 
+.taste-nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .taste-nav-link:hover::after,
-  .taste-nav-link:focus-visible::after {
+  .taste-nav-link:hover::after {
     transform: scaleX(1);
     transform-origin: left center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .taste-orb-a,
-  .taste-orb-b,
-  .taste-horizon-sweep,
-  .taste-scan-beam,
-  .taste-pulse-ring,
   .taste-panel-in,
   .taste-enter-1,
   .taste-enter-2,

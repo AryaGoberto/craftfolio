@@ -41,6 +41,7 @@ export interface DocumentSliceActions {
   loadSampleResume: () => void;
   clearActiveResume: () => void;
   addParsedDocument: (doc: ResumeDocument) => void;
+  addTranslatedDocument: (sourceId: string, doc: ResumeDocument) => string;
   importResumeJson: (rawJson: string) => { ok: boolean; error?: string };
   importBackupDocuments: (docs: ResumeDocument[]) => number;
   restoreActiveDocumentSnapshot: (snapshot: ResumeDocument) => void;

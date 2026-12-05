@@ -10,16 +10,19 @@ import { useResumeStore } from "@/store/use-resume-store";
 import { BulletListEditor } from "@/components/editor/BulletListEditor";
 import { ItemCardWrapper } from "@/components/editor/ItemCardWrapper";
 import { SummaryEditor } from "@/components/editor/SummaryEditor";
+import { LocationCombobox } from "@/components/editor/inputs/LocationCombobox";
+import { MonthYearPicker } from "@/components/editor/inputs/MonthYearPicker";
 
 const inputClass =
-  "w-full h-[34px] px-2.5 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder";
-const labelClass = "block text-[11px] font-medium text-ui-text-secondary mb-1";
+  "w-full h-9 px-3 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-lg focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder";
+const labelClass = "block text-[12px] font-medium text-ui-text-secondary mb-1.5";
 
 interface FieldDef {
   key: string;
   label: string;
   placeholder?: string;
   fullWidth?: boolean;
+  kind?: "text" | "location" | "monthYear" | "endMonthYear";
 }
 
 interface SectionFormConfig {
@@ -50,13 +53,24 @@ const EXPERIENCE_CONFIG: SectionFormConfig = {
       label: "Posisi / Peran",
       placeholder: "Posisi / Jabatan Anda",
     },
-    { key: "startDate", label: "Tanggal Mulai", placeholder: "Bulan Tahun" },
-    { key: "endDate", label: "Tanggal Selesai", placeholder: "Sekarang / Bulan Tahun" },
+    {
+      key: "startDate",
+      label: "Tanggal Mulai",
+      placeholder: "Pilih Bulan / Tahun",
+      kind: "monthYear",
+    },
+    {
+      key: "endDate",
+      label: "Tanggal Selesai",
+      placeholder: "Sekarang / Bulan Tahun",
+      kind: "endMonthYear",
+    },
     {
       key: "location",
       label: "Lokasi (opsional)",
-      placeholder: "Kota, Negara",
+      placeholder: "Cari kota atau Remote",
       fullWidth: true,
+      kind: "location",
     },
   ],
 };
@@ -84,13 +98,24 @@ const SECTION_CONFIGS: Record<
         label: "Gelar & Jurusan",
         placeholder: "Gelar & Program Studi",
       },
-      { key: "startDate", label: "Tahun Masuk", placeholder: "Tahun Masuk" },
-      { key: "endDate", label: "Tahun Lulus", placeholder: "Tahun Lulus" },
+      {
+        key: "startDate",
+        label: "Tahun Masuk",
+        placeholder: "Pilih Bulan / Tahun",
+        kind: "monthYear",
+      },
+      {
+        key: "endDate",
+        label: "Tahun Lulus",
+        placeholder: "Pilih Bulan / Tahun",
+        kind: "endMonthYear",
+      },
       { key: "gpa", label: "IPK / GPA (opsional)", placeholder: "IPK (opsional)" },
       {
         key: "location",
         label: "Lokasi (opsional)",
-        placeholder: "Kota, Negara",
+        placeholder: "Cari kota atau luar negeri",
+        kind: "location",
       },
     ],
   },
@@ -110,7 +135,12 @@ const SECTION_CONFIGS: Record<
         label: "Teknologi / Peran",
         placeholder: "Teknologi atau peralatan yang digunakan",
       },
-      { key: "date", label: "Tahun / Tanggal", placeholder: "Tahun" },
+      {
+        key: "date",
+        label: "Tahun / Tanggal",
+        placeholder: "Pilih Bulan / Tahun",
+        kind: "monthYear",
+      },
       {
         key: "url",
         label: "Tautan (opsional)",
@@ -149,7 +179,12 @@ const SECTION_CONFIGS: Record<
         fullWidth: true,
       },
       { key: "issuer", label: "Penerbit", placeholder: "Lembaga Penerbit" },
-      { key: "date", label: "Tanggal / Tahun", placeholder: "Tahun" },
+      {
+        key: "date",
+        label: "Tanggal / Tahun",
+        placeholder: "Pilih Bulan / Tahun",
+        kind: "monthYear",
+      },
     ],
   },
   awards: {
@@ -164,7 +199,12 @@ const SECTION_CONFIGS: Record<
         fullWidth: true,
       },
       { key: "issuer", label: "Pemberi", placeholder: "Penyelenggara" },
-      { key: "date", label: "Tahun", placeholder: "Tahun" },
+      {
+        key: "date",
+        label: "Tahun",
+        placeholder: "Pilih Bulan / Tahun",
+        kind: "monthYear",
+      },
     ],
   },
   languages: {
@@ -200,8 +240,9 @@ const SECTION_CONFIGS: Record<
       {
         key: "date",
         label: "Tanggal / Tahun",
-        placeholder: "Tahun",
+        placeholder: "Pilih Bulan / Tahun",
         fullWidth: true,
+        kind: "monthYear",
       },
     ],
   },
@@ -278,26 +319,57 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
             canMoveUp={idx > 0}
             canMoveDown={idx < items.length - 1}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {config.fields.map((field) => (
-                <div
-                  key={field.key}
-                  className={field.fullWidth ? "sm:col-span-2" : undefined}
-                >
-                  <label className={labelClass}>{field.label}</label>
-                  <input
-                    type="text"
-                    value={String(item[field.key] ?? "")}
-                    onChange={(e) =>
-                      updateSectionItem(targetKey, item.id, {
-                        [field.key]: e.target.value,
-                      })
-                    }
-                    placeholder={field.placeholder}
-                    className={inputClass}
-                  />
-                </div>
-              ))}
+            <div className="@container">
+              <div className="grid grid-cols-1 @[430px]:grid-cols-2 gap-2.5">
+              {config.fields.map((field) => {
+                const fieldValue = String(item[field.key] ?? "");
+                const handleFieldChange = (nextVal: string) =>
+                  updateSectionItem(targetKey, item.id, {
+                    [field.key]: nextVal,
+                  });
+                const fieldInputId = `${item.id}-${field.key}`;
+
+                return (
+                  <div
+                    key={field.key}
+                    className={field.fullWidth ? "@[430px]:col-span-2" : undefined}
+                  >
+                    <label htmlFor={fieldInputId} className={labelClass}>
+                      {field.label}
+                    </label>
+                    {field.kind === "location" ? (
+                      <LocationCombobox
+                        id={fieldInputId}
+                        value={fieldValue}
+                        language={doc.language}
+                        onChange={handleFieldChange}
+                        placeholder={field.placeholder}
+                      />
+                    ) : field.kind === "monthYear" ||
+                      field.kind === "endMonthYear" ? (
+                      <MonthYearPicker
+                        id={fieldInputId}
+                        value={fieldValue}
+                        language={doc.language}
+                        onChange={handleFieldChange}
+                        placeholder={field.placeholder}
+                        allowPresent={field.kind === "endMonthYear"}
+                        align={field.kind === "endMonthYear" ? "right" : "left"}
+                      />
+                    ) : (
+                      <input
+                        id={fieldInputId}
+                        type="text"
+                        value={fieldValue}
+                        onChange={(e) => handleFieldChange(e.target.value)}
+                        placeholder={field.placeholder}
+                        className={inputClass}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+              </div>
             </div>
             {config.hasBullets && item.bullets ? (
               <BulletListEditor

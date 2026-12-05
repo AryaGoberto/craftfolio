@@ -7,11 +7,13 @@ import {
   ExternalLink,
   FileCode2,
   FileJson,
+  Languages,
   Loader2,
   MoreVertical,
   Pencil,
   Trash2,
 } from "lucide-react";
+import type { AppLanguage } from "@/lib/i18n";
 import type { ResumeDocument } from "@/lib/schemas/resume";
 import {
   TEMPLATE_DISPLAY_NAMES,
@@ -23,9 +25,11 @@ import { ResumeHtmlRenderer } from "@/components/preview/ResumeHtmlRenderer";
 interface CvDocumentCardProps {
   doc: ResumeDocument;
   canDelete: boolean;
+  isTranslating?: boolean;
   onOpenEditor: () => void;
   onRename: (newTitle: string) => void;
   onDuplicate: () => void;
+  onTranslate?: (targetLanguage: AppLanguage) => void;
   onExportJson: () => void;
   onDelete: () => void;
 }
@@ -33,9 +37,11 @@ interface CvDocumentCardProps {
 export const CvDocumentCard = memo(function CvDocumentCard({
   doc,
   canDelete,
+  isTranslating = false,
   onOpenEditor,
   onRename,
   onDuplicate,
+  onTranslate,
   onExportJson,
   onDelete,
 }: CvDocumentCardProps) {
@@ -113,18 +119,18 @@ export const CvDocumentCard = memo(function CvDocumentCard({
     <article
       style={{
         contentVisibility: "auto",
-        containIntrinsicSize: "auto 380px",
+        containIntrinsicSize: "auto 400px",
       }}
-      className="bg-ui-card border border-ui-border hover:border-ui-border-strong rounded-lg flex flex-col justify-between transition-colors"
+      className="taste-card bg-ui-card border border-ui-border rounded-2xl flex flex-col justify-between"
     >
-      {/* Top Miniature A4 Paper Preview */}
+      {/* Top Miniature A4 Paper Preview (Paper Isolation Rule: pure #FFFFFF specimen) */}
       <button
         type="button"
         onClick={onOpenEditor}
         aria-label={`Buka ${doc.title || "CV"} di Editor`}
-        className="group relative w-full bg-ui-panel border-b border-ui-border p-4 flex justify-center overflow-hidden rounded-t-lg cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+        className="group relative w-full bg-ui-panel border-b border-ui-divider p-4 flex justify-center overflow-hidden rounded-t-2xl cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
       >
-        <div className="w-[216px] h-[272px] bg-white border border-[#E4E4E7] shadow-xs rounded-xs overflow-hidden relative pointer-events-none select-none">
+        <div className="taste-card-zoom w-[216px] h-[272px] bg-white border border-[#E4E4E7] shadow-[0_8px_20px_-12px_rgba(9,9,11,0.2)] rounded-xs overflow-hidden relative pointer-events-none select-none">
           <div
             style={{
               width: "794px",
@@ -136,19 +142,25 @@ export const CvDocumentCard = memo(function CvDocumentCard({
           </div>
         </div>
 
-        {/* Status Pill */}
+        {/* Quiet Status Chip */}
         <span
-          className={`absolute top-3 right-3 px-2 py-0.5 rounded text-[10.5px] font-medium border ${
+          className={`absolute top-3 right-3 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border ${
             status === "ready"
               ? "bg-ui-success-bg text-ui-success-text border-ui-success-border"
               : "bg-ui-warning-bg text-ui-warning-text border-ui-warning-border"
           }`}
         >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              status === "ready" ? "bg-ui-success" : "bg-ui-warning"
+            }`}
+            aria-hidden="true"
+          />
           {status === "ready" ? "Siap" : "Draf"}
         </span>
 
         {/* Subtle Hover Hint */}
-        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-ui-primary/90 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-ui-primary/92 text-white text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity">
           Buka Editor →
         </span>
       </button>
@@ -176,22 +188,22 @@ export const CvDocumentCard = memo(function CvDocumentCard({
                 if (!cancelledRef.current) commitRename();
               }}
               aria-label="Ubah judul CV"
-              className="w-full h-7 px-2 text-[13.5px] font-semibold text-ui-text bg-ui-card border border-ui-primary rounded focus:outline-none"
+              className="w-full h-7 px-2 text-[14px] font-medium text-ui-text bg-ui-card border border-ui-primary rounded-md focus:outline-none"
             />
           ) : (
             <h2
               onDoubleClick={startRename}
               title="Klik ganda untuk ubah judul"
-              className="text-[14px] font-semibold text-ui-text truncate"
+              className="font-display font-medium text-[15px] tracking-[-0.015em] text-ui-text truncate"
             >
               {doc.title || "Tanpa Judul"}
             </h2>
           )}
 
-          <p className="mt-0.5 text-[12px] text-ui-text-secondary truncate">
+          <p className="mt-0.5 text-[12.5px] text-ui-text-secondary truncate">
             {doc.targetRole || doc.basics.fullName || "Belum ada target posisi"}
           </p>
-          <p className="mt-1 text-[11px] font-mono text-ui-text-muted truncate">
+          <p className="mt-1.5 text-[11px] font-mono text-ui-text-muted truncate">
             {TEMPLATE_DISPLAY_NAMES[doc.config.templateId]} ·{" "}
             {formatDashboardDate(doc.updatedAt)}
           </p>
@@ -204,7 +216,7 @@ export const CvDocumentCard = memo(function CvDocumentCard({
               type="button"
               onClick={handleDownloadPdf}
               disabled={isDownloading}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-ui-primary hover:bg-ui-primary-hover disabled:opacity-60 text-white text-[12px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-ui-primary hover:bg-ui-primary-hover disabled:opacity-60 text-white text-[12px] font-medium transition-colors"
             >
               {isDownloading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -217,7 +229,7 @@ export const CvDocumentCard = memo(function CvDocumentCard({
             <button
               type="button"
               onClick={onOpenEditor}
-              className="inline-flex items-center h-8 px-2.5 rounded-md bg-ui-card border border-ui-border hover:bg-ui-subtle text-[12px] font-medium text-ui-text transition-colors"
+              className="inline-flex items-center h-8 px-2.5 rounded-lg bg-ui-card border border-ui-border hover:bg-ui-subtle text-[12px] font-medium text-ui-text transition-colors"
             >
               Edit
             </button>
@@ -232,7 +244,7 @@ export const CvDocumentCard = memo(function CvDocumentCard({
               }}
               aria-label={`Menu aksi untuk ${doc.title || "CV"}`}
               aria-expanded={menuOpen}
-              className={`w-8 h-8 inline-flex items-center justify-center rounded-md transition-colors ${
+              className={`w-8 h-8 inline-flex items-center justify-center rounded-lg transition-colors ${
                 menuOpen
                   ? "bg-ui-subtle text-ui-text"
                   : "text-ui-text-secondary hover:text-ui-text hover:bg-ui-subtle"
@@ -244,7 +256,7 @@ export const CvDocumentCard = memo(function CvDocumentCard({
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 bottom-full mb-1.5 w-52 bg-ui-card border border-ui-border rounded-lg shadow-xl py-1 z-40 text-[12px]"
+                className="absolute right-0 bottom-full mb-1.5 w-60 bg-ui-card border border-ui-border rounded-xl shadow-xl py-1 z-40 text-[12px]"
               >
                 <button
                   type="button"
@@ -279,6 +291,34 @@ export const CvDocumentCard = memo(function CvDocumentCard({
                   <Copy className="w-3.5 h-3.5 text-ui-text-secondary" />
                   Duplikasi CV
                 </button>
+                {onTranslate &&
+                  (doc.language === "id"
+                    ? (["en", "id"] as const)
+                    : (["id", "en"] as const)
+                  ).map((targetLang) => (
+                    <button
+                      key={targetLang}
+                      type="button"
+                      role="menuitem"
+                      disabled={isTranslating}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onTranslate(targetLang);
+                      }}
+                      className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-2 text-ui-text"
+                    >
+                      {isTranslating ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-link shrink-0" />
+                      ) : (
+                        <Languages className="w-3.5 h-3.5 text-ui-link shrink-0" />
+                      )}
+                      <span className="truncate">
+                        {targetLang === "en"
+                          ? "Terjemahkan ke English (_en)"
+                          : "Terjemahkan ke Indonesia (_id)"}
+                      </span>
+                    </button>
+                  ))}
                 <button
                   type="button"
                   role="menuitem"

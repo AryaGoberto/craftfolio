@@ -161,7 +161,7 @@ export function SummaryEditor() {
     emitFoldyEvent({
       type: "ai-applied",
       docId: activeDocumentId,
-      detail: "Ringkasan profil hasil polesan AI berhasil diterapkan!",
+      detail: "Ringkasan profil hasil polesan AI diterapkan.",
     });
   };
 
@@ -283,16 +283,16 @@ export function SummaryEditor() {
           <div className="space-y-1.5 text-[11.5px]">
             {suggestion.originalText.trim() && (
               <div className="p-2 rounded bg-ui-panel border border-ui-divider text-ui-text-secondary">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-ui-text-muted mb-0.5">
-                  Teks Asli
+                <p className="text-[12px] font-medium text-ui-text-muted mb-0.5">
+                  Teks asli
                 </p>
                 <p className="leading-snug">{suggestion.originalText}</p>
               </div>
             )}
 
             <div className="p-2 rounded bg-ui-primary-soft/60 border border-ui-primary/25 text-ui-text">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-ui-link-soft-text mb-0.5">
-                Saran Ringkasan AI
+              <p className="text-[12px] font-medium text-ui-link mb-0.5">
+                Saran ringkasan AI
               </p>
               <p className="leading-snug font-medium">
                 {suggestion.improvedSummary}

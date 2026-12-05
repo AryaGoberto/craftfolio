@@ -309,6 +309,47 @@ export function createDocumentSlice(
       mutators.scheduleSaved();
     },
 
+    addTranslatedDocument: (sourceId, translatedDoc) => {
+      const newId = generateId("cv");
+      const now = new Date().toISOString();
+      const copy: ResumeDocument = {
+        ...structuredClone(translatedDoc),
+        id: newId,
+        schemaVersion: 1,
+        createdAt: now,
+        updatedAt: now,
+      };
+      delete copy.userId;
+
+      set((state) => {
+        const nextDocs = { ...state.documents, [newId]: copy };
+        const syncedOrder = syncFileOrder(state.fileOrder, state.documents);
+        const sourceIdx = syncedOrder.indexOf(sourceId);
+        const nextOrder = [...syncedOrder];
+        if (sourceIdx >= 0) {
+          nextOrder.splice(sourceIdx + 1, 0, newId);
+        } else {
+          nextOrder.push(newId);
+        }
+        const nextTabs = [
+          ...syncOpenTabs(
+            state.openTabIds,
+            state.documents,
+            state.activeDocumentId
+          ),
+          newId,
+        ];
+        return {
+          documents: nextDocs,
+          activeDocumentId: newId,
+          fileOrder: nextOrder,
+          openTabIds: nextTabs,
+        };
+      });
+      mutators.scheduleSaved();
+      return newId;
+    },
+
     importResumeJson: (rawJson) => {
       try {
         const result = ResumeDocumentSchema.safeParse(JSON.parse(rawJson));
