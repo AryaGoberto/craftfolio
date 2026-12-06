@@ -371,8 +371,8 @@ export function FileTreeSidebar({
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
-    const menuHeight = 312;
-    const menuWidth = 224;
+    const menuHeight = 264;
+    const menuWidth = 240;
     const top = Math.min(rect.bottom + 4, window.innerHeight - menuHeight - 8);
     const left = Math.min(rect.left, window.innerWidth - menuWidth - 8);
     setContextMenu({
@@ -595,66 +595,133 @@ export function FileTreeSidebar({
         <div
           ref={menuRef}
           role="menu"
+          aria-label={`Menu file ${menuTargetDoc.title || "CV"}`}
           style={{ top: contextMenu.top, left: contextMenu.left }}
-          className="fixed w-56 bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] py-1 z-50 text-[12.5px]"
+          className="fixed w-60 max-w-[calc(100vw-1rem)] bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.14)] p-2 z-50 text-[12px]"
         >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => handleStartRename(menuTargetDoc.id)}
-            className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-          >
-            <Pencil className="w-3.5 h-3.5 text-ui-text-secondary" />
-            Rename
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              if (!authUser && totalDocs >= 1) {
-                setContextMenu(null);
-                openAuthModal(
-                  "Mode Guest dibatasi maksimal 1 file CV. Masuk atau buat akun gratis untuk menduplikasi file CV tanpa batas dan tersinkron ke cloud."
-                );
-                return;
-              }
-              duplicateDocument(menuTargetDoc.id);
-              setContextMenu(null);
-            }}
-            className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-          >
-            <Copy className="w-3.5 h-3.5 text-ui-text-secondary" />
-            Duplikasi CV
-          </button>
-          {(menuTargetDoc.language === "id"
-            ? (["en", "id"] as const)
-            : (["id", "en"] as const)
-          ).map((targetLang) => (
+          <div className="space-y-0.5">
             <button
-              key={targetLang}
               type="button"
               role="menuitem"
-              disabled={Boolean(translatingDocId)}
-              onClick={() => void handleTranslateDoc(menuTargetDoc.id, targetLang)}
-              className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-2 text-ui-text"
+              onClick={() => handleStartRename(menuTargetDoc.id)}
+              className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
             >
-              <Languages className="w-3.5 h-3.5 text-ui-link shrink-0" />
-              <span className="truncate">
-                {targetLang === "en"
-                  ? "Terjemahkan ke English (_en)"
-                  : "Terjemahkan ke Indonesia (_id)"}
-              </span>
+              <Pencil className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+              Rename
             </button>
-          ))}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => handleDownloadJson(menuTargetDoc.id)}
-            className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-          >
-            <Download className="w-3.5 h-3.5 text-ui-text-secondary" />
-            Download (.json)
-          </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                if (!authUser && totalDocs >= 1) {
+                  setContextMenu(null);
+                  openAuthModal(
+                    "Mode Guest dibatasi maksimal 1 file CV. Masuk atau buat akun gratis untuk menduplikasi file CV tanpa batas dan tersinkron ke cloud."
+                  );
+                  return;
+                }
+                duplicateDocument(menuTargetDoc.id);
+                setContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+            >
+              <Copy className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+              Duplikasi CV
+            </button>
+            <div className="px-2 py-1.5 rounded-lg flex items-center justify-between gap-2 text-ui-text">
+              <span className="inline-flex items-center gap-2 min-w-0">
+                {translatingDocId === menuTargetDoc.id ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-link shrink-0" />
+                ) : (
+                  <Languages className="w-3.5 h-3.5 text-ui-link shrink-0" />
+                )}
+                <span className="truncate">
+                  {translatingDocId === menuTargetDoc.id
+                    ? "Menerjemahkan..."
+                    : "Terjemahkan"}
+                </span>
+              </span>
+              <div className="inline-flex items-center gap-1 shrink-0">
+                {(menuTargetDoc.language === "id"
+                  ? (["en", "id"] as const)
+                  : (["id", "en"] as const)
+                ).map((targetLang) => (
+                  <button
+                    key={targetLang}
+                    type="button"
+                    role="menuitem"
+                    disabled={Boolean(translatingDocId)}
+                    onClick={() => void handleTranslateDoc(menuTargetDoc.id, targetLang)}
+                    title={
+                      targetLang === "en"
+                        ? "Terjemahkan ke English (_en)"
+                        : "Terjemahkan ke Indonesia (_id)"
+                    }
+                    aria-label={
+                      targetLang === "en"
+                        ? "Terjemahkan ke English (_en)"
+                        : "Terjemahkan ke Indonesia (_id)"
+                    }
+                    className={`h-6 px-2 rounded-md border text-[11px] font-medium uppercase transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus ${
+                      menuTargetDoc.language === targetLang
+                        ? "bg-ui-subtle border-ui-border text-ui-text-secondary hover:text-ui-text"
+                        : "bg-ui-panel border-ui-border-strong text-ui-text hover:bg-ui-subtle"
+                    }`}
+                  >
+                    {targetLang}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => handleDownloadJson(menuTargetDoc.id)}
+              className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+            >
+              <Download className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+              Download (.json)
+            </button>
+          </div>
+
+          <div className="my-1.5 border-t border-ui-divider" />
+
+          <div className="grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                if (!authUser && totalDocs >= 1) {
+                  setContextMenu(null);
+                  openAuthModal(
+                    "Mode Guest dibatasi maksimal 1 file CV. Masuk atau buat akun gratis untuk membuat file CV baru tanpa batas dan tersinkron ke cloud."
+                  );
+                  return;
+                }
+                createDocument(`CV Baru ${totalDocs + 1}`);
+                setContextMenu(null);
+              }}
+              className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+            >
+              <FilePlus className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+              <span className="truncate">CV Baru</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setContextMenu(null);
+                fileInputRef.current?.click();
+              }}
+              className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+            >
+              <Upload className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+              <span className="truncate">Upload .json</span>
+            </button>
+          </div>
+
+          <div className="my-1.5 border-t border-ui-divider" />
+
           <button
             type="button"
             role="menuitem"
@@ -663,44 +730,10 @@ export function FileTreeSidebar({
               deleteDocument(menuTargetDoc.id);
               setContextMenu(null);
             }}
-            className="w-full text-left px-3 py-1.5 hover:bg-ui-error-bg disabled:opacity-40 disabled:hover:bg-transparent flex items-center gap-2 text-ui-error"
+            className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-error-bg disabled:opacity-40 disabled:hover:bg-transparent flex items-center gap-2 text-ui-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5 shrink-0" />
             Delete
-          </button>
-
-          <div className="my-1 border-t border-ui-divider" />
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              if (!authUser && totalDocs >= 1) {
-                setContextMenu(null);
-                openAuthModal(
-                  "Mode Guest dibatasi maksimal 1 file CV. Masuk atau buat akun gratis untuk membuat file CV baru tanpa batas dan tersinkron ke cloud."
-                );
-                return;
-              }
-              createDocument(`CV Baru ${totalDocs + 1}`);
-              setContextMenu(null);
-            }}
-            className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-          >
-            <FilePlus className="w-3.5 h-3.5 text-ui-text-secondary" />
-            New file
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setContextMenu(null);
-              fileInputRef.current?.click();
-            }}
-            className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-          >
-            <Upload className="w-3.5 h-3.5 text-ui-text-secondary" />
-            Upload (.json)
           </button>
         </div>
       )}

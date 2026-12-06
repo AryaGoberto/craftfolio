@@ -12,10 +12,12 @@ import {
   EyeOff,
   FileCode2,
   FileJson,
+  FileText,
   FileUp,
   History,
   LayoutDashboard,
   LayoutGrid,
+  Loader2,
   LogOut,
   MoreHorizontal,
   Redo2,
@@ -124,6 +126,7 @@ export function EditorTopBar({
   const redo = useStore(useResumeStore.temporal, (s) => s.redo);
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const [isExportingDocx, setIsExportingDocx] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -165,6 +168,21 @@ export function EditorTopBar({
     setOpenMenu(null);
   };
 
+  const handleExportDocx = async () => {
+    if (isExportingDocx) return;
+    setOpenMenu(null);
+    setIsExportingDocx(true);
+    try {
+      const { downloadResumeDocx } = await import("@/lib/docx-generator");
+      await downloadResumeDocx(doc);
+    } catch (err) {
+      console.error("Failed to generate Word (.docx):", err);
+      alert("Gagal membuat file Word (.docx). Silakan coba lagi.");
+    } finally {
+      setIsExportingDocx(false);
+    }
+  };
+
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -194,7 +212,7 @@ export function EditorTopBar({
   return (
     <header
       ref={headerRef}
-      className="h-12 px-2.5 sm:px-4 bg-ui-card border-b border-ui-border flex xl:grid xl:grid-cols-[1fr_auto_1fr] items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30"
+      className="h-12 px-2.5 sm:px-4 bg-ui-card border-b border-ui-border flex xl:grid xl:grid-cols-[1fr_auto_1fr] items-center justify-between gap-1.5 sm:gap-2 shrink-0 relative z-[45]"
     >
       {/* Left: Brand + Quiet Save Indicator */}
       <div className="flex items-center gap-2 min-w-0">
@@ -481,178 +499,266 @@ export function EditorTopBar({
           </button>
 
           {openMenu === "more" && (
-            <div className="absolute right-0 mt-1.5 w-56 bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] p-1.5 z-50 text-[12.5px]">
-              <button
-                type="button"
-                disabled={!canUndo}
-                onClick={() => {
-                  undo();
-                  setOpenMenu(null);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle disabled:opacity-40 flex items-center justify-between text-ui-text"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Undo2 className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Undo
-                </span>
-                <span className="text-[10.5px] text-ui-text-placeholder font-mono">
-                  Ctrl+Z
-                </span>
-              </button>
-              <button
-                type="button"
-                disabled={!canRedo}
-                onClick={() => {
-                  redo();
-                  setOpenMenu(null);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle disabled:opacity-40 flex items-center justify-between text-ui-text"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Redo2 className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Redo
-                </span>
-                <span className="text-[10.5px] text-ui-text-placeholder font-mono">
-                  Ctrl+Y
-                </span>
-              </button>
-
-              <div className="my-1 border-t border-ui-divider" />
-
-              <Link
-                href="/dashboard"
-                onClick={() => setOpenMenu(null)}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Dashboard CV Saya
-              </Link>
-              <Link
-                href="/templates"
-                onClick={() => setOpenMenu(null)}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <LayoutGrid className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Galeri Template ATS
-              </Link>
-              <Link
-                href="/settings"
-                onClick={() => setOpenMenu(null)}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <Settings className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Pengaturan & Privasi
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenMenu(null);
-                  void import("@/lib/pdf-download").then(({ downloadResumeTex }) =>
-                    downloadResumeTex(doc)
-                  );
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <FileCode2 className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Export LaTeX (.tex)
-              </button>
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <FileJson className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Export Backup .json
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <Upload className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Import File .json
-              </button>
-              {onOpenVersionHistoryModal && (
+            <div
+              role="menu"
+              aria-label="Opsi dokumen lainnya"
+              className="fixed right-2 top-12 mt-1.5 sm:absolute sm:top-auto sm:right-0 w-[268px] max-w-[calc(100vw-1rem)] max-h-[calc(100vh-4.5rem)] overflow-y-auto bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.14)] p-2 z-50 text-[12px]"
+            >
+              <div className="grid grid-cols-2 gap-1">
                 <button
                   type="button"
+                  role="menuitem"
+                  disabled={!canUndo}
                   onClick={() => {
+                    undo();
                     setOpenMenu(null);
-                    onOpenVersionHistoryModal();
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
+                  title="Undo (Ctrl+Z)"
+                  className="px-2 py-1.5 rounded-lg bg-ui-panel/70 hover:bg-ui-subtle disabled:opacity-40 disabled:hover:bg-ui-panel/70 flex items-center justify-between text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
                 >
-                  <History className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Riwayat Versi
+                  <span className="inline-flex items-center gap-1.5">
+                    <Undo2 className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    Undo
+                  </span>
+                  <span className="text-[10.5px] text-ui-text-muted">Ctrl+Z</span>
                 </button>
-              )}
-              {onOpenImportCvModal && (
                 <button
                   type="button"
+                  role="menuitem"
+                  disabled={!canRedo}
                   onClick={() => {
+                    redo();
                     setOpenMenu(null);
-                    onOpenImportCvModal();
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
+                  title="Redo (Ctrl+Y)"
+                  className="px-2 py-1.5 rounded-lg bg-ui-panel/70 hover:bg-ui-subtle disabled:opacity-40 disabled:hover:bg-ui-panel/70 flex items-center justify-between text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
                 >
-                  <FileUp className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Import File CV
+                  <span className="inline-flex items-center gap-1.5">
+                    <Redo2 className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    Redo
+                  </span>
+                  <span className="text-[10.5px] text-ui-text-muted">Ctrl+Y</span>
                 </button>
-              )}
-
-              <div className="my-1 border-t border-ui-divider" />
-
-              <button
-                type="button"
-                onClick={() => {
-                  setFoldyVisibility(
-                    foldyPrefs.visibility === "hidden" ? "full" : "hidden"
-                  );
-                  setOpenMenu(null);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                {foldyPrefs.visibility === "hidden" ? (
-                  <>
-                    <Eye className="w-3.5 h-3.5 text-ui-text-secondary" />
-                    Tampilkan Maskot Foldy
-                  </>
-                ) : (
-                  <>
-                    <EyeOff className="w-3.5 h-3.5 text-ui-text-secondary" />
-                    Sembunyikan Maskot Foldy
-                  </>
-                )}
-              </button>
-
-              <div className="sm:hidden flex items-center justify-between px-2.5 py-1.5 rounded">
-                <span className="text-[12px] text-ui-text">Tema Tampilan</span>
-                <ColorSchemeToggle size="sm" />
               </div>
 
-              <div className="my-1 border-t border-ui-divider" />
+              <div className="my-1.5 border-t border-ui-divider" />
 
-              <button
-                type="button"
-                onClick={() => {
-                  loadSampleResume();
-                  setOpenMenu(null);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-ui-text-secondary" />
-                Isi dengan Data Contoh
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  clearActiveResume();
-                  setOpenMenu(null);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded hover:bg-ui-error-bg flex items-center gap-2 text-ui-error"
-              >
-                <Eraser className="w-3.5 h-3.5" />
-                Kosongkan Form Aktif
-              </button>
+              <div>
+                <div className="px-2 pb-1 text-[11px] font-medium text-ui-text-muted">
+                  Halaman
+                </div>
+                <div className="space-y-0.5">
+                  <Link
+                    href="/dashboard"
+                    role="menuitem"
+                    onClick={() => setOpenMenu(null)}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    Dashboard CV Saya
+                  </Link>
+                  <Link
+                    href="/templates"
+                    role="menuitem"
+                    onClick={() => setOpenMenu(null)}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    Galeri Template ATS
+                  </Link>
+                  <Link
+                    href="/settings"
+                    role="menuitem"
+                    onClick={() => setOpenMenu(null)}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <Settings className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    Pengaturan & Privasi
+                  </Link>
+                </div>
+              </div>
+
+              <div className="my-1.5 border-t border-ui-divider" />
+
+              <div>
+                <div className="px-2 pb-1 text-[11px] font-medium text-ui-text-muted">
+                  Ekspor & berkas
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={isExportingDocx}
+                    onClick={() => void handleExportDocx()}
+                    title="Export Word (.docx)"
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    {isExportingDocx ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-text-secondary shrink-0" />
+                    ) : (
+                      <FileText className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    )}
+                    <span className="truncate">
+                      {isExportingDocx ? (
+                        "Menyiapkan..."
+                      ) : (
+                        <>
+                          Word{" "}
+                          <span className="text-[10.5px] text-ui-text-muted">
+                            .docx
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      void import("@/lib/pdf-download").then(
+                        ({ downloadResumeTex }) => downloadResumeTex(doc)
+                      );
+                    }}
+                    title="Export LaTeX (.tex)"
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <FileCode2 className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    <span className="truncate">
+                      LaTeX{" "}
+                      <span className="text-[10.5px] text-ui-text-muted">
+                        .tex
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportJson}
+                    title="Export Backup (.json)"
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <FileJson className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    <span className="truncate">
+                      Backup{" "}
+                      <span className="text-[10.5px] text-ui-text-muted">
+                        .json
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Import File (.json)"
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    <span className="truncate">
+                      Import{" "}
+                      <span className="text-[10.5px] text-ui-text-muted">
+                        .json
+                      </span>
+                    </span>
+                  </button>
+                </div>
+
+                {(onOpenVersionHistoryModal || onOpenImportCvModal) && (
+                  <div className="mt-1 space-y-0.5">
+                    {onOpenImportCvModal && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onOpenImportCvModal();
+                        }}
+                        className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                      >
+                        <FileUp className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                        Import File CV (PDF / Word)
+                      </button>
+                    )}
+                    {onOpenVersionHistoryModal && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onOpenVersionHistoryModal();
+                        }}
+                        className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                      >
+                        <History className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                        Riwayat Versi
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="my-1.5 border-t border-ui-divider" />
+
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setFoldyVisibility(
+                      foldyPrefs.visibility === "hidden" ? "full" : "hidden"
+                    );
+                    setOpenMenu(null);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center justify-between gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    {foldyPrefs.visibility === "hidden" ? (
+                      <Eye className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    ) : (
+                      <EyeOff className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    )}
+                    Maskot Foldy
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-ui-subtle text-[10.5px] text-ui-text-secondary">
+                    {foldyPrefs.visibility === "hidden" ? "Tersembunyi" : "Aktif"}
+                  </span>
+                </button>
+
+                <div className="sm:hidden flex items-center justify-between px-2 py-1 rounded-lg">
+                  <span className="text-[12px] text-ui-text">Tema Tampilan</span>
+                  <ColorSchemeToggle size="sm" />
+                </div>
+
+                <div className="pt-1 border-t border-ui-divider grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      loadSampleResume();
+                      setOpenMenu(null);
+                    }}
+                    title="Isi dengan Data Contoh"
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    <span className="truncate">Data Contoh</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      clearActiveResume();
+                      setOpenMenu(null);
+                    }}
+                    title="Kosongkan Form Aktif"
+                    aria-label="Kosongkan Form Aktif"
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-error-bg flex items-center gap-1.5 text-ui-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <Eraser className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">Kosongkan</span>
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
