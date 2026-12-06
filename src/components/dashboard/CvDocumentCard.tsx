@@ -4,9 +4,9 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Copy,
   Download,
-  ExternalLink,
   FileCode2,
   FileJson,
+  FileText,
   Languages,
   Loader2,
   MoreVertical,
@@ -50,6 +50,7 @@ export const CvDocumentCard = memo(function CvDocumentCard({
   const [isRenaming, setIsRenaming] = useState(false);
   const [draftTitle, setDraftTitle] = useState(doc.title);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -112,6 +113,21 @@ export const CvDocumentCard = memo(function CvDocumentCard({
       alert("Gagal mengunduh file PDF. Silakan coba lagi.");
     } finally {
       setIsDownloading(false);
+    }
+  };
+
+  const handleDownloadDocx = async () => {
+    if (isDownloadingDocx) return;
+    setMenuOpen(false);
+    setIsDownloadingDocx(true);
+    try {
+      const { downloadResumeDocx } = await import("@/lib/docx-generator");
+      await downloadResumeDocx(doc);
+    } catch (err) {
+      console.error("Failed to download Word (.docx) from dashboard:", err);
+      alert("Gagal mengunduh file Word (.docx). Silakan coba lagi.");
+    } finally {
+      setIsDownloadingDocx(false);
     }
   };
 
@@ -256,106 +272,176 @@ export const CvDocumentCard = memo(function CvDocumentCard({
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 bottom-full mb-1.5 w-60 bg-ui-card border border-ui-border rounded-xl shadow-xl py-1 z-40 text-[12px]"
+                aria-label={`Menu aksi ${doc.title || "CV"}`}
+                className="absolute right-0 bottom-full mb-1.5 w-64 max-w-[calc(100vw-2rem)] bg-ui-card border border-ui-border-strong rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.14)] p-2 z-40 text-[12px]"
               >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenEditor();
-                  }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Buka di Editor
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={startRename}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-                >
-                  <Pencil className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Ubah Nama
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onDuplicate();
-                  }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-                >
-                  <Copy className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Duplikasi CV
-                </button>
-                {onTranslate &&
-                  (doc.language === "id"
-                    ? (["en", "id"] as const)
-                    : (["id", "en"] as const)
-                  ).map((targetLang) => (
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={startRename}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <Pencil className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    <span>Ubah Nama</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDuplicate();
+                    }}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-2 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                    <span>Duplikasi CV</span>
+                  </button>
+                  {onTranslate && (
+                    <div className="px-2 py-1.5 rounded-lg flex items-center justify-between gap-2 text-ui-text">
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        {isTranslating ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-link shrink-0" />
+                        ) : (
+                          <Languages className="w-3.5 h-3.5 text-ui-link shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {isTranslating ? "Menerjemahkan..." : "Terjemahkan"}
+                        </span>
+                      </span>
+                      <div className="inline-flex items-center gap-1 shrink-0">
+                        {(doc.language === "id"
+                          ? (["en", "id"] as const)
+                          : (["id", "en"] as const)
+                        ).map((targetLang) => (
+                          <button
+                            key={targetLang}
+                            type="button"
+                            role="menuitem"
+                            disabled={isTranslating}
+                            onClick={() => {
+                              setMenuOpen(false);
+                              onTranslate(targetLang);
+                            }}
+                            title={
+                              targetLang === "en"
+                                ? "Terjemahkan ke English (_en)"
+                                : "Terjemahkan ke Indonesia (_id)"
+                            }
+                            aria-label={
+                              targetLang === "en"
+                                ? "Terjemahkan ke English (_en)"
+                                : "Terjemahkan ke Indonesia (_id)"
+                            }
+                            className={`h-6 px-2 rounded-md border text-[11px] font-medium uppercase transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus ${
+                              doc.language === targetLang
+                                ? "bg-ui-subtle border-ui-border text-ui-text-secondary hover:text-ui-text"
+                                : "bg-ui-panel border-ui-border-strong text-ui-text hover:bg-ui-subtle"
+                            }`}
+                          >
+                            {targetLang}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="my-1.5 border-t border-ui-divider" />
+
+                <div>
+                  <div className="px-2 pb-1 text-[11px] font-medium text-ui-text-muted">
+                    Ekspor dokumen
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
                     <button
-                      key={targetLang}
                       type="button"
                       role="menuitem"
-                      disabled={isTranslating}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onTranslate(targetLang);
-                      }}
-                      className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-2 text-ui-text"
+                      disabled={isDownloading}
+                      onClick={handleDownloadPdf}
+                      title="Download PDF (.pdf)"
+                      className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
                     >
-                      {isTranslating ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-link shrink-0" />
+                      {isDownloading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-text-secondary shrink-0" />
                       ) : (
-                        <Languages className="w-3.5 h-3.5 text-ui-link shrink-0" />
+                        <Download className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
                       )}
                       <span className="truncate">
-                        {targetLang === "en"
-                          ? "Terjemahkan ke English (_en)"
-                          : "Terjemahkan ke Indonesia (_id)"}
+                        PDF{" "}
+                        <span className="text-[10.5px] text-ui-text-muted">
+                          .pdf
+                        </span>
                       </span>
                     </button>
-                  ))}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={handleDownloadPdf}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-                >
-                  <Download className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Download PDF
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    void import("@/lib/pdf-download").then(({ downloadResumeTex }) =>
-                      downloadResumeTex(doc)
-                    );
-                  }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-                >
-                  <FileCode2 className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Export LaTeX (.tex)
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onExportJson();
-                  }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-subtle flex items-center gap-2 text-ui-text"
-                >
-                  <FileJson className="w-3.5 h-3.5 text-ui-text-secondary" />
-                  Export Backup .json
-                </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={isDownloadingDocx}
+                      onClick={() => void handleDownloadDocx()}
+                      title="Export Word (.docx)"
+                      className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle disabled:opacity-50 flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                    >
+                      {isDownloadingDocx ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-ui-text-secondary shrink-0" />
+                      ) : (
+                        <FileText className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                      )}
+                      <span className="truncate">
+                        {isDownloadingDocx ? (
+                          "Menyiapkan..."
+                        ) : (
+                          <>
+                            Word{" "}
+                            <span className="text-[10.5px] text-ui-text-muted">
+                              .docx
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        void import("@/lib/pdf-download").then(
+                          ({ downloadResumeTex }) => downloadResumeTex(doc)
+                        );
+                      }}
+                      title="Export LaTeX (.tex)"
+                      className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                    >
+                      <FileCode2 className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                      <span className="truncate">
+                        LaTeX{" "}
+                        <span className="text-[10.5px] text-ui-text-muted">
+                          .tex
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onExportJson();
+                      }}
+                      title="Export Backup (.json)"
+                      className="text-left px-2 py-1.5 rounded-lg hover:bg-ui-subtle flex items-center gap-1.5 text-ui-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                    >
+                      <FileJson className="w-3.5 h-3.5 text-ui-text-secondary shrink-0" />
+                      <span className="truncate">
+                        Backup{" "}
+                        <span className="text-[10.5px] text-ui-text-muted">
+                          .json
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
 
-                <div className="my-1 border-t border-ui-divider" />
+                <div className="my-1.5 border-t border-ui-divider" />
 
                 <button
                   type="button"
@@ -370,7 +456,7 @@ export const CvDocumentCard = memo(function CvDocumentCard({
                     setConfirmDelete(false);
                     onDelete();
                   }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-ui-error-bg disabled:opacity-40 disabled:hover:bg-transparent flex items-center gap-2 text-ui-error"
+                  className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-ui-error-bg disabled:opacity-40 disabled:hover:bg-transparent flex items-center gap-2 text-ui-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
                 >
                   <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span>

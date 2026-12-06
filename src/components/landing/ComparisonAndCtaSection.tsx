@@ -5,32 +5,32 @@ import { LandingFoldyCtaBadge } from "@/components/landing/LandingFoldyCtaBadge"
 
 const COMPARISON_ROWS = [
   {
-    criterion: "Menyusun CV tanpa menulis kode markup",
-    craftfolio: "Formulir terstruktur",
+    criterion: "Buat CV tanpa menulis kode",
+    craftfolio: "Tinggal isi formulir",
     overleaf: "Kode LaTeX manual",
     canva: "Ya",
   },
   {
-    criterion: "Tipografi rapat presisi sekelas LaTeX + ekspor .tex",
-    craftfolio: "4 preset + ekspor .tex",
+    criterion: "Tipografi rapi ala LaTeX + ekspor .tex",
+    craftfolio: "4 template + ekspor .tex",
     overleaf: "Ya",
-    canva: "Atur kotak teks manual",
+    canva: "Atur posisi manual",
   },
   {
-    criterion: "Urutan baca PDF linear dan 100% bisa disalin",
-    craftfolio: "Ya dengan ATS X-Ray",
+    criterion: "Urutan teks PDF rapi & bisa disalin",
+    craftfolio: "Ya, dicek dengan ATS X-Ray",
     overleaf: "Ya",
-    canva: "Sering terpecah atau acak",
+    canva: "Sering terpotong atau acak",
   },
   {
-    criterion: "Tampilkan atau sembunyikan item per lowongan",
-    craftfolio: "Saklar Master Profile",
-    overleaf: "Komentar kode manual",
+    criterion: "Tampilkan atau sembunyikan isi per lowongan",
+    craftfolio: "Tombol tampil/sembunyi",
+    overleaf: "Nonaktifkan baris kode manual",
     canva: "Hapus dan salin manual",
   },
   {
-    criterion: "Impor CV lama (PDF/DOCX), tanpa akun, & backup JSON",
-    craftfolio: "Lokal + Cloud opsional",
+    criterion: "Langsung pakai tanpa daftar & simpan lokal",
+    craftfolio: "Tersimpan di browser (Cloud opsional)",
     overleaf: "Wajib akun",
     canva: "Wajib akun",
   },
@@ -51,10 +51,10 @@ export function ComparisonAndCtaSection() {
               id="comparison-heading"
               className="font-display font-medium text-[28px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.03em] text-ui-text text-balance"
             >
-              Presisi LaTeX tanpa menulis kode.
+              Bedanya menyusun CV di Craftfolio.
             </h2>
             <p className="mt-4 text-[15.5px] sm:text-[18px] text-ui-text-secondary leading-[1.6] max-w-[56ch] text-pretty">
-              Bandingkan alur kerja Craftfolio dengan editor LaTeX dan alat desain umum sebelum memilih cara tercepat menyiapkan lamaran Anda.
+              Lihat perbandingannya dengan editor LaTeX dan aplikasi desain biasa.
             </p>
           </div>
 
@@ -197,24 +197,24 @@ export function ComparisonAndCtaSection() {
               id="final-cta-heading"
               className="font-display font-medium text-[30px] sm:text-[44px] lg:text-[52px] leading-[1.08] tracking-[-0.032em] text-ui-text text-balance"
             >
-              Susun CV ATS pertama Anda hari ini.
+              Siapkan CV ATS pertama Anda.
             </h2>
             <p className="text-[15.5px] sm:text-[18.5px] text-ui-text-secondary leading-[1.6] max-w-[54ch] text-pretty">
-              Buka editor sekarang tanpa registrasi. Simpan draf otomatis di perangkat atau masuk dengan Google dan Email kapan saja untuk sinkronisasi Cloud.
+              Langsung buka editor tanpa perlu buat akun. Draf otomatis tersimpan di browser, atau masuk pakai Google atau email kalau ingin sinkronisasi ke Cloud.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Link
                 href="/editor"
                 className="taste-btn inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-ui-primary text-white text-[15.5px] sm:text-[16px] font-medium hover:bg-ui-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
               >
-                <span>Buka Editor</span>
+                <span>Mulai Buat CV</span>
                 <ArrowRight className="w-4 h-4 taste-arrow" aria-hidden="true" />
               </Link>
               <Link
                 href="/templates"
                 className="taste-btn inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-ui-card border border-ui-border-strong text-ui-text text-[15.5px] sm:text-[16px] font-medium hover:bg-ui-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
               >
-                <span>Lihat 4 Template</span>
+                <span>Lihat semua template</span>
               </Link>
             </div>
           </div>
@@ -227,7 +227,7 @@ export function ComparisonAndCtaSection() {
                 <span>Craftfolio</span>
               </div>
               <p className="text-[14px] text-ui-text-secondary leading-[1.6] max-w-[52ch] text-pretty">
-                Berfokus pada struktur CV satu kolom konvensional dan PDF selectable text, bukan klaim instan &ldquo;100% lolos semua ATS&rdquo;.
+                Craftfolio membantu Anda membuat CV satu kolom dengan teks PDF yang mudah dibaca mesin—tanpa janji palsu &ldquo;pasti lolos ATS&rdquo;.
               </p>
             </div>
 
@@ -269,7 +269,7 @@ export function ComparisonAndCtaSection() {
 
               <div className="space-y-2">
                 <h3 className="text-[13px] font-medium text-ui-text-muted">
-                  Bagian halaman
+                  Di Halaman Ini
                 </h3>
                 <ul className="space-y-0.5 text-ui-text-secondary">
                   <li>
@@ -285,7 +285,7 @@ export function ComparisonAndCtaSection() {
                       href="#alur"
                       className="taste-nav-link inline-block py-1.5 hover:text-ui-text rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
                     >
-                      Alur Kerja
+                      Cara Kerja
                     </a>
                   </li>
                   <li>

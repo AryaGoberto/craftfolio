@@ -15,19 +15,19 @@ interface ReactionItem {
 const HERO_REACTIONS: ReactionItem[] = [
   {
     mood: "happy",
-    message: "1 kolom linear · teks PDF 100% bisa disalin",
+    message: "Format satu kolom lurus, teks PDF bisa diblok dan disalin.",
   },
   {
     mood: "crafty",
-    message: "Sembunyikan item per lowongan tanpa hapus data asli",
+    message: "Sembunyikan pengalaman yang tidak relevan tanpa menghapus aslinya.",
   },
   {
     mood: "eureka",
-    message: "Cocokkan kata kunci lowongan langsung di browser",
+    message: "Cek kecocokan kata kunci lowongan langsung di browser.",
   },
   {
     mood: "cursor",
-    message: "Tersimpan otomatis di perangkat · sinkronisasi Cloud opsional",
+    message: "Draf otomatis tersimpan di browser; simpan ke Cloud kalau mau.",
   },
 ];
 
@@ -55,7 +55,7 @@ export function LandingFoldyHero() {
           onBlur={() => setCtaHovered(false)}
           className="taste-btn inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-white text-[#0E2B21] text-[15.5px] font-semibold whitespace-nowrap shrink-0 shadow-[0_12px_28px_-10px_rgba(6,15,11,0.45)] hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          <span>Buka Editor</span>
+          <span>Mulai Buat CV</span>
           <ArrowRight className="w-4 h-4 taste-arrow" aria-hidden="true" />
         </Link>
 
@@ -95,14 +95,14 @@ export function LandingFoldyHero() {
             <span className="text-[11.5px] font-mono text-white/70 shrink-0 tabular-nums">
               {reactionIdx + 1}/{HERO_REACTIONS.length}
             </span>
-            <span className="sr-only"> (Klik untuk lihat keunggulan berikutnya)</span>
+            <span className="sr-only">, lihat tips berikutnya</span>
           </button>
         )}
       </div>
 
       {/* Permanent, untruncated trust & capability reassurance */}
       <p className="text-[13px] text-white/80 leading-relaxed max-w-[60ch] text-pretty">
-        Gratis · Tanpa wajib buat akun · Format Indonesia &amp; Inggris · Impor PDF/DOCX · Ekspor PDF, .tex &amp; .json
+        Gratis dan bisa langsung dipakai tanpa akun. Mendukung impor PDF/DOCX, bahasa Indonesia &amp; Inggris, serta ekspor ke PDF, DOCX, .tex, dan JSON.
       </p>
     </div>
   );

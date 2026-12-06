@@ -233,6 +233,7 @@ export async function extractTextFromDocxBuffer(
     .map((xml) =>
       decodeXmlEntities(
         xml
+          .replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, "")
           .replace(/<w:tab[^>]*\/>/g, "\t")
           .replace(/<w:br[^>]*\/>/g, "\n")
           .replace(/<\/w:p>/g, "\n")

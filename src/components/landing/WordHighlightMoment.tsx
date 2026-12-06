@@ -10,53 +10,49 @@ interface StatementWord {
 const STATEMENT_WORDS: StatementWord[] = [
   { text: "CV" },
   { text: "yang" },
-  { text: "baik" },
+  { text: "efektif" },
   { text: "tidak" },
-  { text: "butuh" },
-  { text: "kotak" },
-  { text: "teks" },
+  { text: "perlu" },
+  { text: "desain" },
   { text: "rumit" },
   { text: "atau" },
   { text: "skor" },
   { text: "ATS" },
-  { text: "palsu." },
-  { text: "Struktur" },
+  { text: "tebakan." },
+  { text: "Susunan" },
   { text: "satu", accent: true },
-  { text: "kolom,", accent: true },
-  { text: "tipografi" },
-  { text: "rapat," },
-  { text: "dan" },
-  { text: "urutan" },
-  { text: "baca", accent: true },
-  { text: "linear", accent: true },
-  { text: "memastikan" },
-  { text: "rekruter" },
-  { text: "dan" },
-  { text: "mesin" },
-  { text: "membaca" },
-  { text: "hal" },
+  { text: "kolom", accent: true },
   { text: "yang" },
-  { text: "sama." },
+  { text: "rapi" },
+  { text: "membuat" },
+  { text: "isi" },
+  { text: "CV" },
+  { text: "mudah", accent: true },
+  { text: "dipindai", accent: true },
+  { text: "oleh" },
+  { text: "perekrut" },
+  { text: "maupun" },
+  { text: "mesin." },
 ];
 
 const MECHANISM_STEPS = [
   {
     number: "01",
-    title: "Isi Master Profile sekali",
+    title: "Isi riwayat kerja sekali saja",
     description:
-      "Simpan pendidikan, pengalaman, proyek, dan keahlian di satu formulir terstruktur tanpa menggeser margin manual.",
+      "Masukkan pendidikan, pengalaman, proyek, dan keahlian di satu Master Profile—tanpa repot mengatur margin manual.",
   },
   {
     number: "02",
-    title: "Sesuaikan per lowongan",
+    title: "Pilih bagian sesuai lowongan",
     description:
-      "Nyalakan atau sembunyikan pengalaman dan bullet tertentu untuk tiap posisi tanpa menghapus data asli Anda.",
+      "Tampilkan atau sembunyikan pengalaman dan poin kerja tertentu untuk tiap lamaran tanpa menghapus data asli Anda.",
   },
   {
     number: "03",
-    title: "Periksa urutan teks PDF asli",
+    title: "Cek hasil baca PDF di ATS X-Ray",
     description:
-      "Periksa urutan teks asli dari file PDF Anda di ATS X-Ray sebelum mengunduh dokumen A4 yang 100% bisa diblok dan disalin.",
+      "Lihat urutan teks yang terbaca dari PDF sebelum diunduh, untuk memastikan semua tulisan rapi dan bisa disalin.",
   },
 ];
 
@@ -118,7 +114,7 @@ export function WordHighlightMoment() {
       <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-16 space-y-12 sm:space-y-16">
         <div className="max-w-4xl">
           <h2 id="prinsip-heading" className="sr-only">
-            Prinsip struktur CV satu kolom dan alur kerja Craftfolio
+            Prinsip dan cara kerja Craftfolio
           </h2>
           <p className="font-display font-normal text-[26px] sm:text-[38px] lg:text-[46px] leading-[1.2] sm:leading-[1.18] tracking-[-0.03em] text-pretty">
             {STATEMENT_WORDS.map((word, index) => {

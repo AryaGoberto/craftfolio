@@ -1,28 +1,14 @@
 import type { ResumeDocument } from "@/lib/schemas/resume";
+import {
+  getSafeResumeFilenameBase,
+  triggerBrowserDownload,
+} from "@/lib/download-utils";
 import { generateLatexDocument } from "@/lib/latex-generator";
 
 export type PdfExportEngine = "pdflatex" | "react-pdf-fallback";
 
 export interface PdfDownloadResult {
   engine: PdfExportEngine;
-}
-
-function getSafeBaseFilename(doc: ResumeDocument): string {
-  const safeName = (doc.basics.fullName.trim() || doc.title.trim() || "CV")
-    .replace(/[^a-zA-Z0-9_-]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-  return safeName || "CV";
-}
-
-function triggerBrowserDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
 }
 
 /**
@@ -35,7 +21,7 @@ function triggerBrowserDownload(blob: Blob, filename: string): void {
 export async function downloadResumePdf(
   doc: ResumeDocument
 ): Promise<PdfDownloadResult> {
-  const filename = `${getSafeBaseFilename(doc)}_CV.pdf`;
+  const filename = `${getSafeResumeFilenameBase(doc)}_CV.pdf`;
 
   try {
     const res = await fetch("/api/pdf/latex", {
@@ -73,5 +59,5 @@ export async function downloadResumePdf(
 export function downloadResumeTex(doc: ResumeDocument): void {
   const texSource = generateLatexDocument(doc);
   const blob = new Blob([texSource], { type: "text/plain;charset=utf-8" });
-  triggerBrowserDownload(blob, `${getSafeBaseFilename(doc)}_CV.tex`);
+  triggerBrowserDownload(blob, `${getSafeResumeFilenameBase(doc)}_CV.tex`);
 }

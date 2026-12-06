@@ -21,15 +21,15 @@ const TABS: { id: ShowcaseTab; label: string; icon: typeof Sliders }[] = [
   { id: "master", label: "Master Profile", icon: Sliders },
   { id: "xray", label: "ATS X-Ray", icon: ScanSearch },
   { id: "jd", label: "JD Matcher", icon: Target },
-  { id: "templates", label: "4 Template", icon: LayoutTemplate },
+  { id: "templates", label: "Template", icon: LayoutTemplate },
 ];
 
 const ATS_CHECKS = [
-  { name: "Alur baca satu kolom linear", status: "Lulus" },
-  { name: "Teks PDF 100% bisa disalin (bukan gambar)", status: "Lulus" },
+  { name: "Susunan satu kolom berurutan", status: "Lulus" },
+  { name: "Teks PDF bisa diblok dan disalin", status: "Lulus" },
   { name: "Judul bagian standar ATS (Experience, Skills)", status: "Lulus" },
-  { name: "Tanpa tabel layout atau grafik batang", status: "Lulus" },
-  { name: "Kepadatan pas 1 halaman A4", status: "Lulus" },
+  { name: "Tanpa tabel atau grafik skill", status: "Lulus" },
+  { name: "Muat rapi dalam 1 halaman A4", status: "Lulus" },
 ];
 
 const MINI_TEMPLATES: {
@@ -340,7 +340,7 @@ export function HeroWorkspacePreview() {
             <div className="p-4 sm:p-6 lg:p-8 bg-ui-panel space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[13.5px] text-ui-text-secondary">
-                  Klik salah satu template untuk langsung menerapkannya pada pratinjau CV di tab Master Profile.
+                  Pilih template untuk langsung melihat pratinjaunya.
                 </p>
                 <span className="text-[12.5px] font-mono text-ui-text-muted">
                   Aktif: {activeTemplateObj.name}
@@ -431,7 +431,7 @@ export function HeroWorkspacePreview() {
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                       <span className="text-[13px] font-medium text-ui-text-secondary">
-                        Kontrol visibilitas per lamaran
+                        Atur isi CV untuk lamaran ini
                       </span>
                       <span className="text-[13px] font-mono text-ui-text-muted tabular-nums">
                         {showLabItem ? "2 item aktif" : "1 item aktif"}
@@ -488,8 +488,8 @@ export function HeroWorkspacePreview() {
                             </p>
                             <p className="text-[13px] text-ui-text-secondary">
                               {showLabItem
-                                ? "Tampil di CV — klik untuk sembunyikan"
-                                : "Tersembunyi — klik untuk tampilkan di CV"}
+                                ? "Ditampilkan di CV · Sembunyikan"
+                                : "Disembunyikan · Tampilkan di CV"}
                             </p>
                           </div>
                           <span className="p-1 text-ui-link shrink-0" aria-hidden="true">
@@ -521,10 +521,10 @@ export function HeroWorkspacePreview() {
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                       <span className="text-[13px] font-medium text-ui-text-secondary">
-                        Checklist 11 aturan struktur ATS
+                        Pemeriksaan struktur ATS
                       </span>
                       <span className="text-[13px] font-mono text-ui-success-text">
-                        Tanpa skor palsu
+                        Cek aturan nyata, bukan tebakan
                       </span>
                     </div>
 
@@ -549,7 +549,7 @@ export function HeroWorkspacePreview() {
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                       <span className="text-[13px] font-medium text-ui-text-secondary">
-                        Pemetaan kata kunci lowongan
+                        Kecocokan kata kunci lowongan
                       </span>
                       <span className="text-[13px] font-mono text-ui-text tabular-nums">
                         {showLabItem ? "9/9 cocok" : "8/9 cocok"}
@@ -576,7 +576,7 @@ export function HeroWorkspacePreview() {
 
                     <div className="bg-ui-card border border-ui-border rounded-xl p-4 space-y-2.5">
                       <p className="text-[13px] font-medium text-ui-text">
-                        Ditemukan di Master Profile (tersembunyi)
+                        Ada di Master Profile (sedang disembunyikan)
                       </p>
                       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                         <span className="text-[13.5px] text-ui-text-secondary">
@@ -601,7 +601,7 @@ export function HeroWorkspacePreview() {
                 )}
 
                 <p className="text-[12.5px] font-mono text-ui-text-muted pt-3 border-t border-ui-divider">
-                  A4 · 210 × 297 mm · Diproses 100% di browser
+                  A4 (210 × 297 mm) · Diproses langsung di browser
                 </p>
               </div>
 
@@ -610,7 +610,7 @@ export function HeroWorkspacePreview() {
                 {activeTab === "xray" ? (
                   <div className="bg-ui-card border border-ui-border rounded-xl p-4 sm:p-5 font-mono text-[12px] sm:text-[12.5px] leading-relaxed text-ui-text space-y-3 break-words">
                     <p className="text-ui-link font-medium">
-                      # Urutan baca linear dari file PDF asli (ATS X-Ray)
+                      # Urutan teks yang dibaca mesin dari file PDF (ATS X-Ray)
                     </p>
                     <ol className="space-y-2.5">
                       {xrayLines.map((line, idx) => (

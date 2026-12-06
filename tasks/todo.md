@@ -550,19 +550,19 @@ Dokumen ini adalah satu-satunya daftar tugas (*single source of truth* task list
 
 ---
 
-### Task 14: Ekspor Format `.docx` Single-Column ATS-Friendly
+### Task 14: Ekspor Format `.docx` Single-Column ATS-Friendly ✅
 **Branch:** `feat/docx-export`
 
 **Description:** Menambahkan kemampuan ekspor CV ke format Microsoft Word (`.docx`) menggunakan tata letak satu kolom bersih tanpa tabel layout maupun *text box* melayang, agar kompatibel bagi pelamar yang harus mengunggah CV berformat Word ke portal rekrutmen atau agensi headhunter.
 
 **Acceptance criteria:**
-- [ ] `src/lib/docx-generator.ts` mengonversi `ResumeDocument` (hanya *section*, *item*, dan *bullet* dengan `isVisible: true`) menjadi `Blob` `.docx` valid berstruktur satu kolom dengan hierarki heading dan hyperlink aktif.
-- [ ] Opsi **Export Word (`.docx`)** tersedia di menu ekspor `EditorTopBar.tsx` dan menu kartu `CvDocumentCard.tsx` (`/dashboard`) dengan dynamic import agar tidak membebani bundle awal `/editor`.
-- [ ] Unit test di `src/lib/__tests__/docx-generator.test.ts` memverifikasi file `.docx` hasil generasi dapat diekstrak kembali oleh `extractTextFromDocxBuffer` di `src/lib/cv-file-extractor.ts` dengan urutan linear yang benar.
+- [x] `src/lib/docx-generator.ts` mengonversi `ResumeDocument` (hanya *section*, *item*, dan *bullet* dengan `isVisible: true`) menjadi `Blob` `.docx` valid berstruktur satu kolom dengan hierarki heading dan hyperlink aktif.
+- [x] Opsi **Export Word (`.docx`)** tersedia di menu ekspor `EditorTopBar.tsx` dan menu kartu `CvDocumentCard.tsx` (`/dashboard`) dengan dynamic import agar tidak membebani bundle awal `/editor`.
+- [x] Unit test di `src/lib/__tests__/docx-generator.test.ts` memverifikasi file `.docx` hasil generasi dapat diekstrak kembali oleh `extractTextFromDocxBuffer` di `src/lib/cv-file-extractor.ts` dengan urutan linear yang benar.
 
 **Verification:**
-- [ ] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
-- [ ] Build succeeds: `npm run build`
+- [x] Tests pass: `npm test && npx tsc --noEmit && npm run lint`
+- [x] Build succeeds: `npm run build`
 - [ ] Manual check: Unduh `.docx` dari editor, buka di Microsoft Word / Google Docs / LibreOffice, dan pastikan tata letak rapi serta tidak ada item tersembunyi yang bocor.
 
 **Dependencies:** Task 8, Task 10
