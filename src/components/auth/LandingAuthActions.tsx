@@ -22,7 +22,7 @@ const AuthModal = dynamic(
       >
         <div className="inline-flex items-center gap-2.5 px-4 py-3 rounded-xl bg-ui-card border border-ui-border text-[13.5px] font-medium text-ui-text shadow-xl">
           <Loader2 className="w-4 h-4 animate-spin text-ui-link" aria-hidden="true" />
-          <span>Memuat jendela masuk...</span>
+          <span>Menyiapkan formulir masuk...</span>
         </div>
       </div>
     ),
@@ -99,8 +99,8 @@ export function LandingAuthActions() {
             <button
               type="button"
               onClick={() => void handleLogOut()}
-              title="Keluar (Sign Out)"
-              aria-label="Keluar"
+              title="Keluar dari akun"
+              aria-label="Keluar dari akun"
               className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-white/80 hover:text-[#FCA5A5] hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />

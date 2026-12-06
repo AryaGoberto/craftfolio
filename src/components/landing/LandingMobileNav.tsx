@@ -7,7 +7,7 @@ import { ColorSchemeToggle } from "@/components/ColorSchemeToggle";
 
 const NAV_ITEMS = [
   { href: "#workspace", label: "Pratinjau" },
-  { href: "#alur", label: "Alur Kerja" },
+  { href: "#alur", label: "Cara Kerja" },
   { href: "#template", label: "Template" },
   { href: "#perbandingan", label: "Perbandingan" },
 ];
@@ -122,13 +122,13 @@ export function LandingMobileNav({
                   className="w-full min-h-11 px-3 inline-flex items-center gap-2 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/10 transition-colors text-left"
                 >
                   <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Masuk / Sinkronisasi Cloud</span>
+                  <span>Masuk untuk sinkronisasi</span>
                 </button>
               )
             )}
 
             <div className="min-h-11 flex items-center justify-between px-3">
-              <span className="text-[13.5px] text-white/80">Tema Tampilan</span>
+              <span className="text-[13.5px] text-white/80">Tampilan</span>
               <div className="[&_button]:text-white/90 [&_button:hover]:text-white [&_button:hover]:bg-white/10">
                 <ColorSchemeToggle />
               </div>

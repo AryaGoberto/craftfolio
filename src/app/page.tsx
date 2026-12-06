@@ -48,7 +48,7 @@ export default function Home() {
               href="#alur"
               className="taste-nav-link py-2 hover:text-white whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Alur Kerja
+              Cara Kerja
             </a>
             <a
               href="#template"
@@ -76,11 +76,11 @@ export default function Home() {
               id="hero-heading"
               className="taste-enter-1 font-display font-medium text-[32px] sm:text-[48px] lg:text-[58px] leading-[1.07] tracking-[-0.032em] text-white text-balance max-w-[18ch] mx-auto"
             >
-              Pembuat CV ATS sekelas LaTeX untuk pelamar kerja
+              CV ATS serapi LaTeX, tanpa perlu ngoding.
             </h1>
 
             <p className="taste-enter-2 mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] text-white/88 leading-[1.6] max-w-[56ch] mx-auto text-pretty">
-              Isi Master Profile sekali saja, impor CV lama dari PDF/DOCX jika sudah ada, sesuaikan untuk lowongan Bahasa Indonesia maupun Inggris, lalu unduh PDF satu kolom tanpa menulis kode LaTeX.
+              Isi riwayat Anda sekali, impor CV lama jika sudah ada, lalu sesuaikan isinya untuk tiap lowongan. Hasilnya PDF satu kolom yang rapi dan mudah dibaca mesin ATS.
             </p>
 
             <LandingFoldyHero />

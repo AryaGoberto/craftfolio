@@ -52,9 +52,9 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-  title: "Craftfolio: Pembuat CV ATS sekelas LaTeX untuk pelamar kerja",
+  title: "Craftfolio — Buat CV ATS serapi LaTeX tanpa ngoding",
   description:
-    "Susun CV satu kolom dengan Master Profile, ATS X-Ray asli, dan PDF 100% selectable text langsung di browser tanpa menulis kode LaTeX.",
+    "Buat CV satu kolom serapi LaTeX langsung di browser. Atur isi CV per lamaran, cek keterbacaan PDF lewat ATS X-Ray, dan unduh tanpa perlu daftar.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
