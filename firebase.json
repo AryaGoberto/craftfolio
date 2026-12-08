@@ -13,6 +13,7 @@
         "supportEmail": "arguna2019@gmail.com",
         "authorizedRedirectUris": [
           "https://formacv-f6e3c.firebaseapp.com/__/auth/handler",
+          "https://craftfolio-murex.vercel.app/__/auth/handler",
           "http://localhost:3000"
         ]
       }

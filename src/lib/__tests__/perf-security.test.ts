@@ -374,6 +374,34 @@ describe("Performance & Security Hardening (Issue #24)", () => {
       expect(headerMap.get("content-security-policy")).toContain(
         "object-src 'none'"
       );
+
+      const authRule = rules.find((r) => r.source === "/__/auth/:path*");
+      expect(authRule).toBeDefined();
+      const authHeaderMap = new Map(
+        (authRule?.headers ?? []).map((h) => [h.key.toLowerCase(), h.value])
+      );
+      expect(authHeaderMap.get("x-frame-options")).toBe("SAMEORIGIN");
+      expect(authHeaderMap.get("content-security-policy")).toContain(
+        "frame-ancestors 'self'"
+      );
+    });
+
+    it("proxies /__/auth/* and /__/firebase/* to the configured Firebase project", async () => {
+      vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "example-proj-123");
+      expect(typeof nextConfig.rewrites).toBe("function");
+      const rewrites = await nextConfig.rewrites!();
+      expect(rewrites).toEqual([
+        {
+          source: "/__/auth/:path*",
+          destination: "https://example-proj-123.firebaseapp.com/__/auth/:path*",
+        },
+        {
+          source: "/__/firebase/:path*",
+          destination:
+            "https://example-proj-123.firebaseapp.com/__/firebase/:path*",
+        },
+      ]);
+      vi.unstubAllEnvs();
     });
   });
 
