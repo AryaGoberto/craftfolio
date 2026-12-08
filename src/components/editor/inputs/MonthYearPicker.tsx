@@ -10,6 +10,8 @@ import {
   parseMonthYearValue,
 } from "@/lib/guided-inputs";
 
+import type { IssueHighlightTone } from "@/lib/issue-focus";
+
 interface MonthYearPickerProps {
   id?: string;
   value: string;
@@ -18,6 +20,7 @@ interface MonthYearPickerProps {
   placeholder?: string;
   allowPresent?: boolean;
   align?: "left" | "right";
+  highlightTone?: IssueHighlightTone | null;
 }
 
 const DEFAULT_FALLBACK_YEAR = 2026;
@@ -31,6 +34,7 @@ export function MonthYearPicker({
   placeholder,
   allowPresent = false,
   align = "left",
+  highlightTone,
 }: MonthYearPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const parsed = useMemo(() => parseMonthYearValue(value), [value]);
@@ -113,9 +117,13 @@ export function MonthYearPicker({
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           className={`w-full h-9 pl-8 pr-7 text-left text-[13px] bg-ui-card border rounded-lg transition-colors focus:outline-none focus:ring-1 ${
-            isOpen
-              ? "border-ui-primary ring-1 ring-ui-focus"
-              : "border-ui-border hover:border-ui-border-strong focus:ring-ui-focus"
+            highlightTone === "fix"
+              ? "border-ui-error ring-2 ring-ui-error/20 focus:ring-ui-error"
+              : highlightTone === "review"
+                ? "border-ui-warning ring-2 ring-ui-warning/20 focus:ring-ui-warning"
+                : isOpen
+                  ? "border-ui-primary ring-1 ring-ui-focus"
+                  : "border-ui-border hover:border-ui-border-strong focus:ring-ui-focus"
           } ${value ? "text-ui-text" : "text-ui-text-placeholder"}`}
         >
           <Calendar

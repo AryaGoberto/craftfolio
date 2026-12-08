@@ -2,6 +2,7 @@
 
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Sparkles, VolumeX } from "lucide-react";
 import type { AtsLintReport } from "@/lib/ats-linter";
+import type { IssueFocusInput } from "@/store/types";
 import {
   computeAtsReadinessScore,
   getNextBestCoachTip,
@@ -21,6 +22,7 @@ interface FoldyCoachPopoverProps {
   maturity: FoldyMaturityStage;
   visibility: FoldyVisibilityMode;
   onJumpToSection: (section: SectionKey | "basics") => void;
+  onJumpToIssue?: (issue: IssueFocusInput) => void;
   onOpenAtsModal: () => void;
   onOpenJdModal: () => void;
   onClose: () => void;
@@ -43,6 +45,7 @@ export function FoldyCoachPopover({
   maturity,
   visibility,
   onJumpToSection,
+  onJumpToIssue,
   onOpenAtsModal,
   onOpenJdModal,
   onClose,
@@ -58,8 +61,21 @@ export function FoldyCoachPopover({
         : "bg-ui-error-bg text-ui-error-text border-ui-error-border";
 
   const handlePrimaryAction = () => {
-    if (tip.actionKind === "jump-section" && tip.targetSection) {
-      onJumpToSection(tip.targetSection);
+    const jumpTarget = tip.targets?.[0]?.section ?? tip.targetSection;
+    if (tip.actionKind === "jump-section" && jumpTarget) {
+      if (onJumpToIssue) {
+        onJumpToIssue({
+          id: tip.id,
+          status: tip.status ?? "review",
+          title: tip.title,
+          description: tip.description,
+          source: "coach",
+          targetSection: jumpTarget,
+          targets: tip.targets,
+        });
+      } else {
+        onJumpToSection(jumpTarget);
+      }
       onClose();
     } else if (tip.actionKind === "open-jd") {
       onClose();

@@ -6,11 +6,16 @@ import {
   validateEmailInput,
 } from "@/lib/guided-inputs";
 
+import { FieldIssueHint } from "@/components/editor/IssueDiagnosticUi";
+import type { IssueHighlightTone } from "@/lib/issue-focus";
+
 interface EmailInputProps {
   id?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  highlightTone?: IssueHighlightTone | null;
+  issueMessage?: string;
 }
 
 export function EmailInput({
@@ -18,6 +23,8 @@ export function EmailInput({
   value,
   onChange,
   placeholder = "nama@gmail.com",
+  highlightTone,
+  issueMessage,
 }: EmailInputProps) {
   const [touched, setTouched] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -25,6 +32,10 @@ export function EmailInput({
   const suggestions = isFocused ? getEmailDomainSuggestions(value) : [];
   const validation = validateEmailInput(value);
   const showError = touched && !validation.valid;
+  const activeTone: IssueHighlightTone | null =
+    highlightTone ?? (showError ? "fix" : null);
+  const effectiveMessage =
+    issueMessage ?? (showError ? validation.error : undefined);
   const showTypoHint = touched && Boolean(validation.suggestedFix);
 
   const applySuggestion = (nextEmail: string) => {
@@ -48,18 +59,20 @@ export function EmailInput({
           setTouched(true);
         }}
         placeholder={placeholder}
-        aria-invalid={showError || undefined}
+        aria-invalid={Boolean(activeTone) || undefined}
         aria-describedby={
-          showError
+          effectiveMessage
             ? `${id}-error`
             : showTypoHint
               ? `${id}-typo`
               : undefined
         }
         className={`w-full h-9 px-3 text-[13px] text-ui-text bg-ui-card border rounded-lg focus:outline-none focus:ring-1 placeholder:text-ui-text-placeholder ${
-          showError
-            ? "border-ui-error focus:ring-ui-error"
-            : "border-ui-border focus:ring-ui-focus"
+          activeTone === "fix"
+            ? "border-ui-error ring-2 ring-ui-error/20 focus:ring-ui-error"
+            : activeTone === "review"
+              ? "border-ui-warning ring-2 ring-ui-warning/20 focus:ring-ui-warning"
+              : "border-ui-border focus:ring-ui-focus"
         }`}
       />
 
@@ -87,10 +100,15 @@ export function EmailInput({
         </div>
       )}
 
-      {showError && validation.error && (
-        <p id={`${id}-error`} className="text-[11px] text-ui-error-text leading-snug">
-          {validation.error}
-        </p>
+      {effectiveMessage && (
+        <div id={`${id}-error`}>
+          <FieldIssueHint
+            match={{
+              tone: activeTone ?? "fix",
+              message: effectiveMessage,
+            }}
+          />
+        </div>
       )}
 
       {showTypoHint && validation.suggestedFix && (

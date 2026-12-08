@@ -1,8 +1,12 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Eye, EyeOff, Trash2 } from "lucide-react";
+import { getHighlightCardClasses } from "@/components/editor/IssueDiagnosticUi";
+import type { IssueHighlightTone } from "@/lib/issue-focus";
 
 interface ItemCardWrapperProps {
+  id?: string;
+  highlightTone?: IssueHighlightTone | null;
   title: string;
   subtitle?: string;
   isVisible: boolean;
@@ -16,6 +20,8 @@ interface ItemCardWrapperProps {
 }
 
 export function ItemCardWrapper({
+  id,
+  highlightTone,
   title,
   subtitle,
   isVisible,
@@ -29,7 +35,8 @@ export function ItemCardWrapper({
 }: ItemCardWrapperProps) {
   return (
     <div
-      className={`border border-ui-border rounded-lg p-3 bg-ui-card transition-opacity ${
+      id={id}
+      className={`border rounded-lg p-3 bg-ui-card transition-all ${getHighlightCardClasses(highlightTone)} ${
         isVisible ? "" : "opacity-50"
       }`}
     >

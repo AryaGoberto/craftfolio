@@ -13,6 +13,11 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import {
+  FieldIssueHint,
+  getHighlightControlClasses,
+} from "@/components/editor/IssueDiagnosticUi";
+import { getFieldHighlight, type ResolvedIssueFocus } from "@/lib/issue-focus";
 import type { BulletPoint, BuiltinSectionKey } from "@/lib/schemas/resume";
 import { postAuthenticatedAiJson } from "@/lib/ai/client-fetch";
 import { emitFoldyEvent } from "@/lib/foldy-events";
@@ -22,6 +27,7 @@ interface BulletListEditorProps {
   sectionKey: BuiltinSectionKey | `custom:${string}`;
   itemId: string;
   bullets: BulletPoint[];
+  resolvedFocus?: ResolvedIssueFocus | null;
   roleContext?: {
     companyOrProject?: string;
     roleOrPosition?: string;
@@ -41,6 +47,7 @@ export function BulletListEditor({
   sectionKey,
   itemId,
   bullets,
+  resolvedFocus = null,
   roleContext,
 }: BulletListEditorProps) {
   const documents = useResumeStore((s) => s.documents);
@@ -165,11 +172,16 @@ export function BulletListEditor({
         const activeSuggestion =
           suggestion?.bulletId === b.id ? suggestion : null;
         const bulletError = aiError?.bulletId === b.id ? aiError.message : null;
+        const bulletHighlight = getFieldHighlight(resolvedFocus, {
+          section: sectionKey,
+          itemId,
+          bulletId: b.id,
+        });
 
         return (
           <div key={b.id} className="space-y-1.5">
             <div
-              className={`flex items-start gap-1.5 bg-ui-panel border border-ui-border rounded-md px-2 py-1.5 ${
+              className={`flex items-start gap-1.5 bg-ui-panel border border-ui-border rounded-md px-2 py-1.5 ${getHighlightControlClasses(bulletHighlight?.tone)} ${
                 b.isVisible ? "" : "opacity-40"
               }`}
             >
@@ -177,6 +189,7 @@ export function BulletListEditor({
                 •
               </span>
               <textarea
+                id={`bullet-${b.id}-input`}
                 rows={2}
                 value={b.text}
                 onChange={(e) => {
@@ -184,6 +197,7 @@ export function BulletListEditor({
                   if (activeSuggestion) setSuggestion(null);
                 }}
                 placeholder="Tulis pencapaian dengan kata kerja aktif & dampak terukur..."
+                aria-invalid={Boolean(bulletHighlight) || undefined}
                 className="flex-1 bg-transparent text-[12px] text-ui-text leading-snug resize-none focus:outline-none placeholder:text-ui-text-placeholder"
               />
               <button
@@ -236,6 +250,8 @@ export function BulletListEditor({
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            <FieldIssueHint match={bulletHighlight} />
 
             {bulletError && (
               <div

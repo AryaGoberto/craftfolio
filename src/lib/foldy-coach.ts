@@ -1,4 +1,4 @@
-import type { AtsLintReport } from "@/lib/ats-linter";
+import type { AtsLintReport, LintStatus, LintTarget } from "@/lib/ats-linter";
 import { getCvCompletionStatus } from "@/lib/dashboard-utils";
 import type { ResumeDocument, SectionKey } from "@/lib/schemas/resume";
 
@@ -33,10 +33,12 @@ export interface FoldyPrefs {
 export interface FoldyCoachTip {
   id: string;
   mood: FoldyMood;
+  status?: LintStatus;
   title: string;
   description: string;
   actionLabel: string;
   targetSection?: SectionKey | "basics";
+  targets?: LintTarget[];
   actionKind: "jump-section" | "open-ats" | "open-jd" | "export-pdf";
 }
 
@@ -123,12 +125,14 @@ export function getNextBestCoachTip(
     return {
       id: firstFix.id,
       mood: "eureka",
+      status: firstFix.status,
       title: firstFix.title,
       description: firstFix.description,
       actionLabel: firstFix.targetSection
         ? "Perbaiki Sekarang"
         : "Buka Laporan ATS",
       targetSection: firstFix.targetSection,
+      targets: firstFix.targets,
       actionKind: firstFix.targetSection ? "jump-section" : "open-ats",
     };
   }
@@ -137,11 +141,24 @@ export function getNextBestCoachTip(
     return {
       id: "replace-sample-profile",
       mood: "wink",
+      status: "review",
       title: "Ganti data contoh dengan profil aslimu",
       description:
         "CV ini masih memakai profil contoh 'Raka Pratama'. Mulai dari Informasi Dasar agar langsung siap dikirim.",
       actionLabel: "Edit Informasi Dasar",
       targetSection: "basics",
+      targets: [
+        {
+          section: "basics",
+          field: "fullName",
+          message: "Ganti nama contoh dengan Nama Lengkap Anda.",
+        },
+        {
+          section: "basics",
+          field: "email",
+          message: "Ganti email contoh dengan Email pribadi Anda.",
+        },
+      ],
       actionKind: "jump-section",
     };
   }
@@ -150,11 +167,19 @@ export function getNextBestCoachTip(
     return {
       id: "add-first-experience",
       mood: "sleepy",
+      status: "review",
       title: "Tambahkan pengalaman atau pendidikan pertamamu",
       description:
         "Mulai dari 1 pengalaman kerja, proyek, atau pendidikan agar struktur CV ATS langsung terbentuk rapi.",
       actionLabel: "Isi Pengalaman",
       targetSection: "experience",
+      targets: [
+        {
+          section: "experience",
+          message:
+            "Tambahkan minimal 1 pengalaman kerja atau proyek agar struktur CV langsung terbentuk.",
+        },
+      ],
       actionKind: "jump-section",
     };
   }
@@ -164,12 +189,14 @@ export function getNextBestCoachTip(
     return {
       id: firstReview.id,
       mood: "crafty",
+      status: firstReview.status,
       title: firstReview.title,
       description: firstReview.description,
       actionLabel: firstReview.targetSection
         ? "Perbaiki Bagian Ini"
         : "Lihat Detail ATS",
       targetSection: firstReview.targetSection,
+      targets: firstReview.targets,
       actionKind: firstReview.targetSection ? "jump-section" : "open-ats",
     };
   }

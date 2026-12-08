@@ -7,6 +7,8 @@ import type {
 import type { AppLanguage } from "@/lib/i18n";
 import type { AuthUserProfile } from "@/lib/firebase/auth";
 import type { AiQuotaSnapshot } from "@/lib/ai/quota";
+import type { LintStatus, LintTarget } from "@/lib/ats-linter";
+import type { ActiveIssueFocus } from "@/lib/issue-focus";
 
 export type SaveStatus = "saved" | "saving" | "unsaved";
 export type CloudSyncStatus = "idle" | "syncing" | "synced" | "error" | "offline";
@@ -125,11 +127,24 @@ export interface UiSliceState {
   cloudSyncError: string | null;
   lastSyncedAt: string | null;
   manualSyncNonce: number;
+  activeIssueFocus: ActiveIssueFocus | null;
+}
+
+export interface IssueFocusInput {
+  id: string;
+  status: LintStatus;
+  title: string;
+  description: string;
+  source?: "lint" | "coach";
+  targetSection?: SectionKey | "basics";
+  targets?: LintTarget[];
 }
 
 export interface UiSliceActions {
   setHasHydrated: (hydrated: boolean) => void;
   setActiveSection: (section: SectionKey | "basics") => void;
+  focusIssue: (issue: IssueFocusInput) => void;
+  clearIssueFocus: () => void;
   setMobileTab: (tab: "edit" | "preview") => void;
   setPreviewZoom: (zoom: number) => void;
   setPreviewMode: (mode: "visual" | "xray") => void;

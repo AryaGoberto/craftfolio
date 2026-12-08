@@ -1,6 +1,15 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import {
+  FieldIssueHint,
+  getHighlightControlClasses,
+} from "@/components/editor/IssueDiagnosticUi";
+import {
+  getFieldHighlight,
+  isItemHighlighted,
+  type ResolvedIssueFocus,
+} from "@/lib/issue-focus";
 import type {
   BulletPoint,
   BuiltinSectionKey,
@@ -255,7 +264,13 @@ type GenericItem = {
   [key: string]: unknown;
 };
 
-export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
+export function SectionBodyForm({
+  sectionKey,
+  resolvedFocus = null,
+}: {
+  sectionKey: SectionKey;
+  resolvedFocus?: ResolvedIssueFocus | null;
+}) {
   const documents = useResumeStore((s) => s.documents);
   const activeDocumentId = useResumeStore((s) => s.activeDocumentId);
   const updateSectionTitle = useResumeStore((s) => s.updateSectionTitle);
@@ -269,7 +284,7 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
   if (!doc) return null;
 
   if (sectionKey === "summary") {
-    return <SummaryEditor />;
+    return <SummaryEditor resolvedFocus={resolvedFocus} />;
   }
 
   const isCustom = sectionKey.startsWith("custom:");
@@ -286,19 +301,31 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
   const items: GenericItem[] = isCustom
     ? (customSectionObj?.items as GenericItem[] | undefined) ?? []
     : (doc.sections[sectionKey as BuiltinSectionKey].items as GenericItem[]);
+  const customTitleHighlight = getFieldHighlight(resolvedFocus, {
+    section: sectionKey,
+    field: "sectionTitle",
+  });
 
   return (
     <div className="space-y-3">
       {isCustom && customSectionObj && (
         <div>
-          <label className={labelClass}>Judul Header Section</label>
+          <label
+            htmlFor={`section-title-${sectionKey}`}
+            className={labelClass}
+          >
+            Judul Header Section
+          </label>
           <input
+            id={`section-title-${sectionKey}`}
             type="text"
             value={customSectionObj.title}
             onChange={(e) => updateSectionTitle(sectionKey, e.target.value)}
             placeholder="Misal: Sertifikasi / Penghargaan / Organisasi"
-            className={inputClass}
+            aria-invalid={Boolean(customTitleHighlight) || undefined}
+            className={`${inputClass} ${getHighlightControlClasses(customTitleHighlight?.tone)}`}
           />
+          <FieldIssueHint match={customTitleHighlight} />
         </div>
       )}
       {items.length === 0 && config.emptyText ? (
@@ -309,6 +336,8 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
         items.map((item, idx) => (
           <ItemCardWrapper
             key={item.id}
+            id={`editor-item-${item.id}`}
+            highlightTone={isItemHighlighted(resolvedFocus, sectionKey, item.id)}
             title={config.getTitle(item)}
             subtitle={config.getSubtitle(item)}
             isVisible={item.isVisible}
@@ -328,6 +357,11 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
                     [field.key]: nextVal,
                   });
                 const fieldInputId = `${item.id}-${field.key}`;
+                const fieldHighlight = getFieldHighlight(resolvedFocus, {
+                  section: sectionKey,
+                  itemId: item.id,
+                  field: field.key,
+                });
 
                 return (
                   <div
@@ -344,6 +378,7 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
                         language={doc.language}
                         onChange={handleFieldChange}
                         placeholder={field.placeholder}
+                        highlightTone={fieldHighlight?.tone}
                       />
                     ) : field.kind === "monthYear" ||
                       field.kind === "endMonthYear" ? (
@@ -355,6 +390,7 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
                         placeholder={field.placeholder}
                         allowPresent={field.kind === "endMonthYear"}
                         align={field.kind === "endMonthYear" ? "right" : "left"}
+                        highlightTone={fieldHighlight?.tone}
                       />
                     ) : (
                       <input
@@ -363,9 +399,11 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
                         value={fieldValue}
                         onChange={(e) => handleFieldChange(e.target.value)}
                         placeholder={field.placeholder}
-                        className={inputClass}
+                        aria-invalid={Boolean(fieldHighlight) || undefined}
+                        className={`${inputClass} ${getHighlightControlClasses(fieldHighlight?.tone)}`}
                       />
                     )}
+                    <FieldIssueHint match={fieldHighlight} />
                   </div>
                 );
               })}
@@ -376,6 +414,7 @@ export function SectionBodyForm({ sectionKey }: { sectionKey: SectionKey }) {
                 sectionKey={targetKey}
                 itemId={item.id}
                 bullets={item.bullets}
+                resolvedFocus={resolvedFocus}
                 roleContext={{
                   companyOrProject: String(
                     item.company ?? item.name ?? item.title ?? ""

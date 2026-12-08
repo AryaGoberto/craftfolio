@@ -10,6 +10,11 @@ import {
   Wand2,
   X,
 } from "lucide-react";
+import {
+  FieldIssueHint,
+  getHighlightControlClasses,
+} from "@/components/editor/IssueDiagnosticUi";
+import { getFieldHighlight, type ResolvedIssueFocus } from "@/lib/issue-focus";
 import { postAuthenticatedAiJson } from "@/lib/ai/client-fetch";
 import { emitFoldyEvent } from "@/lib/foldy-events";
 import { useResumeStore } from "@/store/use-resume-store";
@@ -25,7 +30,11 @@ interface SummarySuggestionState {
   inventedMetricsDetected: string[];
 }
 
-export function SummaryEditor() {
+export function SummaryEditor({
+  resolvedFocus = null,
+}: {
+  resolvedFocus?: ResolvedIssueFocus | null;
+}) {
   const documents = useResumeStore((s) => s.documents);
   const activeDocumentId = useResumeStore((s) => s.activeDocumentId);
   const updateSummary = useResumeStore((s) => s.updateSummary);
@@ -46,6 +55,10 @@ export function SummaryEditor() {
   const wordCount = summaryText.trim()
     ? summaryText.trim().split(/\s+/).length
     : 0;
+  const summaryHighlight = getFieldHighlight(resolvedFocus, {
+    section: "summary",
+    field: "summary",
+  });
 
   const buildCvContext = () => ({
     headline: doc.basics.headline?.trim() || undefined,
@@ -234,6 +247,7 @@ export function SummaryEditor() {
       </div>
 
       <textarea
+        id="summary-text-input"
         rows={4}
         value={summaryText}
         onChange={(e) => {
@@ -241,8 +255,10 @@ export function SummaryEditor() {
           if (suggestion) setSuggestion(null);
         }}
         placeholder="Tulis ringkasan singkat (2–3 kalimat) mengenai profil profesional, keahlian utama, dan fokus karier Anda..."
-        className="w-full p-2.5 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder"
+        aria-invalid={Boolean(summaryHighlight) || undefined}
+        className={`w-full p-2.5 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-md focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder ${getHighlightControlClasses(summaryHighlight?.tone)}`}
       />
+      <FieldIssueHint match={summaryHighlight} />
 
       {aiError && (
         <div

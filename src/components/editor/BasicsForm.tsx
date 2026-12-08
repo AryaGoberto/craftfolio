@@ -1,12 +1,21 @@
 "use client";
 
+import {
+  FieldIssueHint,
+  getHighlightControlClasses,
+} from "@/components/editor/IssueDiagnosticUi";
+import { getFieldHighlight, type ResolvedIssueFocus } from "@/lib/issue-focus";
 import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { useResumeStore } from "@/store/use-resume-store";
 import { EmailInput } from "@/components/editor/inputs/EmailInput";
 import { LocationCombobox } from "@/components/editor/inputs/LocationCombobox";
 import { PhoneInput } from "@/components/editor/inputs/PhoneInput";
 
-export function BasicsForm() {
+export function BasicsForm({
+  resolvedFocus = null,
+}: {
+  resolvedFocus?: ResolvedIssueFocus | null;
+}) {
   const documents = useResumeStore((s) => s.documents);
   const activeDocumentId = useResumeStore((s) => s.activeDocumentId);
   const updateBasics = useResumeStore((s) => s.updateBasics);
@@ -18,6 +27,18 @@ export function BasicsForm() {
   if (!doc) return null;
 
   const { basics } = doc;
+  const fullNameHighlight = getFieldHighlight(resolvedFocus, {
+    section: "basics",
+    field: "fullName",
+  });
+  const emailHighlight = getFieldHighlight(resolvedFocus, {
+    section: "basics",
+    field: "email",
+  });
+  const phoneHighlight = getFieldHighlight(resolvedFocus, {
+    section: "basics",
+    field: "phone",
+  });
 
   const inputClass =
     "w-full h-9 px-3 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-lg focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder";
@@ -27,18 +48,26 @@ export function BasicsForm() {
     <div className="@container space-y-3">
       <div className="grid grid-cols-1 @[430px]:grid-cols-2 gap-3">
         <div>
-          <label className={labelClass}>Nama Lengkap</label>
+          <label htmlFor="basics-fullName-input" className={labelClass}>
+            Nama Lengkap
+          </label>
           <input
+            id="basics-fullName-input"
             type="text"
             value={basics.fullName}
             onChange={(e) => updateBasics({ fullName: e.target.value })}
             placeholder="Nama Lengkap Anda"
-            className={inputClass}
+            aria-invalid={Boolean(fullNameHighlight) || undefined}
+            className={`${inputClass} ${getHighlightControlClasses(fullNameHighlight?.tone)}`}
           />
+          <FieldIssueHint match={fullNameHighlight} />
         </div>
         <div>
-          <label className={labelClass}>Headline / Posisi</label>
+          <label htmlFor="basics-headline-input" className={labelClass}>
+            Headline / Posisi
+          </label>
           <input
+            id="basics-headline-input"
             type="text"
             value={basics.headline ?? ""}
             onChange={(e) => updateBasics({ headline: e.target.value })}
@@ -54,6 +83,8 @@ export function BasicsForm() {
             id="basics-email-input"
             value={basics.email}
             onChange={(nextEmail) => updateBasics({ email: nextEmail })}
+            highlightTone={emailHighlight?.tone}
+            issueMessage={emailHighlight?.message}
           />
         </div>
         <div>
@@ -64,6 +95,8 @@ export function BasicsForm() {
             id="basics-phone-input"
             value={basics.phone ?? ""}
             onChange={(nextPhone) => updateBasics({ phone: nextPhone })}
+            highlightTone={phoneHighlight?.tone}
+            issueMessage={phoneHighlight?.message}
           />
         </div>
       </div>

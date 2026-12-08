@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, AlertTriangle, CheckCircle2, X } from "lucide-react";
-import type { AtsLintReport } from "@/lib/ats-linter";
+import type { AtsLintReport, LintItem } from "@/lib/ats-linter";
 import { deriveFoldyMood } from "@/lib/foldy-coach";
 import { useFoldyPrefs } from "@/lib/foldy-prefs";
 import type { SectionKey } from "@/lib/schemas/resume";
@@ -12,6 +12,7 @@ interface AtsCheckerModalProps {
   onClose: () => void;
   report: AtsLintReport;
   onJumpToSection: (section: SectionKey | "basics") => void;
+  onJumpToIssue?: (item: LintItem) => void;
 }
 
 export function AtsCheckerModal({
@@ -19,6 +20,7 @@ export function AtsCheckerModal({
   onClose,
   report,
   onJumpToSection,
+  onJumpToIssue,
 }: AtsCheckerModalProps) {
   const foldyPrefs = useFoldyPrefs();
   if (!open) return null;
@@ -82,12 +84,20 @@ export function AtsCheckerModal({
                 : item.status === "review"
                 ? "bg-ui-warning-bg text-ui-warning"
                 : "bg-ui-error-bg text-ui-error";
+            const jumpTarget = item.targets?.[0]?.section ?? item.targetSection;
 
-            return (
-              <div
-                key={item.id}
-                className="p-3 rounded-lg border border-ui-border bg-ui-card"
-              >
+            const handleSelectIssue = () => {
+              if (!jumpTarget) return;
+              if (onJumpToIssue) {
+                onJumpToIssue(item);
+              } else {
+                onJumpToSection(jumpTarget);
+              }
+              onClose();
+            };
+
+            const cardBody = (
+              <>
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-[12.5px] font-semibold text-ui-text">
                     {item.title}
@@ -101,18 +111,33 @@ export function AtsCheckerModal({
                 <p className="text-[12px] text-ui-text-secondary mt-1">
                   {item.description}
                 </p>
-                {item.targetSection && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onJumpToSection(item.targetSection!);
-                      onClose();
-                    }}
-                    className="mt-2 text-[11px] font-medium text-ui-link underline hover:text-ui-link-hover"
-                  >
-                    Buka bagian terkait →
-                  </button>
+                {jumpTarget && (
+                  <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-ui-link group-hover/issue:underline">
+                    Buka &amp; sorot bagian terkait →
+                  </span>
                 )}
+              </>
+            );
+
+            if (jumpTarget) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={handleSelectIssue}
+                  className="group/issue w-full text-left p-3 rounded-lg border border-ui-border bg-ui-card hover:border-ui-border-strong hover:bg-ui-panel/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-focus"
+                >
+                  {cardBody}
+                </button>
+              );
+            }
+
+            return (
+              <div
+                key={item.id}
+                className="p-3 rounded-lg border border-ui-border bg-ui-card"
+              >
+                {cardBody}
               </div>
             );
           })}

@@ -77,9 +77,32 @@ export function createUiSlice(
     cloudSyncError: null,
     lastSyncedAt: null,
     manualSyncNonce: 0,
+    activeIssueFocus: null,
 
     setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
     setActiveSection: (section) => set({ activeSection: section }),
+    focusIssue: (issue) =>
+      set((state) => {
+        const primarySection =
+          issue.targets?.[0]?.section ?? issue.targetSection ?? "basics";
+        const prevNonce = state.activeIssueFocus?.nonce ?? 0;
+        return {
+          activeSection: primarySection,
+          mobileTab: "edit",
+          activeIssueFocus: {
+            docId: state.activeDocumentId || undefined,
+            issueId: issue.id,
+            status: issue.status,
+            title: issue.title,
+            description: issue.description,
+            source: issue.source ?? "lint",
+            targetSection: issue.targetSection,
+            targets: issue.targets ?? [],
+            nonce: prevNonce + 1,
+          },
+        };
+      }),
+    clearIssueFocus: () => set({ activeIssueFocus: null }),
     setMobileTab: (tab) => set({ mobileTab: tab }),
     setPreviewZoom: (zoom) =>
       set({ previewZoom: Math.min(1.5, Math.max(0.45, zoom)) }),
@@ -149,6 +172,7 @@ export function createUiSlice(
         activeDocumentId: nextActive,
         openTabIds: nextTabs,
         fileOrder: nextOrder,
+        activeIssueFocus: null,
       });
     },
     resetGuestWorkspace: () => {
@@ -168,6 +192,7 @@ export function createUiSlice(
         fileOrder: [freshEmpty.id],
         activeSection: "basics",
         saveStatus: "saved",
+        activeIssueFocus: null,
       });
     },
   };

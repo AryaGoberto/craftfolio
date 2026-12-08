@@ -9,11 +9,16 @@ import {
   validatePhoneNumber,
 } from "@/lib/guided-inputs";
 
+import { FieldIssueHint } from "@/components/editor/IssueDiagnosticUi";
+import type { IssueHighlightTone } from "@/lib/issue-focus";
+
 interface PhoneInputProps {
   id?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  highlightTone?: IssueHighlightTone | null;
+  issueMessage?: string;
 }
 
 export function PhoneInput({
@@ -21,6 +26,8 @@ export function PhoneInput({
   value,
   onChange,
   placeholder = "+62 812-3456-7890",
+  highlightTone,
+  issueMessage,
 }: PhoneInputProps) {
   const [selectedDialCode, setSelectedDialCode] = useState<string>(() =>
     value.trim().startsWith("+") ? detectDialCode(value) : "+62"
@@ -33,6 +40,10 @@ export function PhoneInput({
 
   const validation = validatePhoneNumber(value);
   const showError = touched && !validation.valid;
+  const activeTone: IssueHighlightTone | null =
+    highlightTone ?? (showError ? "fix" : null);
+  const effectiveMessage =
+    issueMessage ?? (showError ? validation.error : undefined);
 
   const handleDialCodeChange = (nextCode: string) => {
     setSelectedDialCode(nextCode);
@@ -77,7 +88,13 @@ export function PhoneInput({
           aria-label="Kode negara telepon"
           value={activeDialCode}
           onChange={(e) => handleDialCodeChange(e.target.value)}
-          className="h-9 px-2 text-[12px] font-mono text-ui-text-secondary bg-ui-panel border border-r-0 border-ui-border rounded-l-lg focus:outline-none focus:ring-1 focus:ring-ui-focus shrink-0"
+          className={`h-9 px-2 text-[12px] font-mono text-ui-text-secondary bg-ui-panel border border-r-0 rounded-l-lg focus:outline-none focus:ring-1 focus:ring-ui-focus shrink-0 ${
+            activeTone === "fix"
+              ? "border-ui-error"
+              : activeTone === "review"
+                ? "border-ui-warning"
+                : "border-ui-border"
+          }`}
         >
           {COUNTRY_DIAL_OPTIONS.map((opt) => (
             <option key={opt.code} value={opt.code}>
@@ -95,20 +112,27 @@ export function PhoneInput({
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
           placeholder={placeholder}
-          aria-invalid={showError || undefined}
-          aria-describedby={showError ? `${id}-error` : undefined}
+          aria-invalid={Boolean(activeTone) || undefined}
+          aria-describedby={effectiveMessage ? `${id}-error` : undefined}
           className={`flex-1 min-w-0 h-9 px-3 text-[13px] text-ui-text bg-ui-card border rounded-r-lg focus:outline-none focus:ring-1 placeholder:text-ui-text-placeholder ${
-            showError
-              ? "border-ui-error focus:ring-ui-error"
-              : "border-ui-border focus:ring-ui-focus"
+            activeTone === "fix"
+              ? "border-ui-error ring-2 ring-ui-error/20 focus:ring-ui-error"
+              : activeTone === "review"
+                ? "border-ui-warning ring-2 ring-ui-warning/20 focus:ring-ui-warning"
+                : "border-ui-border focus:ring-ui-focus"
           }`}
         />
       </div>
 
-      {showError && validation.error && (
-        <p id={`${id}-error`} className="text-[11px] text-ui-error-text leading-snug">
-          {validation.error}
-        </p>
+      {effectiveMessage && (
+        <div id={`${id}-error`}>
+          <FieldIssueHint
+            match={{
+              tone: activeTone ?? "fix",
+              message: effectiveMessage,
+            }}
+          />
+        </div>
       )}
     </div>
   );

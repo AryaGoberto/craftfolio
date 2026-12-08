@@ -9,12 +9,15 @@ import {
   type RawIndonesiaLocationsDataset,
 } from "@/lib/guided-inputs";
 
+import type { IssueHighlightTone } from "@/lib/issue-focus";
+
 interface LocationComboboxProps {
   id?: string;
   value: string;
   language: AppLanguage;
   onChange: (value: string) => void;
   placeholder?: string;
+  highlightTone?: IssueHighlightTone | null;
 }
 
 let cachedLocationsDataset: RawIndonesiaLocationsDataset | null = null;
@@ -40,6 +43,7 @@ export function LocationCombobox({
   language,
   onChange,
   placeholder,
+  highlightTone,
 }: LocationComboboxProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [dataset, setDataset] = useState<RawIndonesiaLocationsDataset | null>(
@@ -155,7 +159,13 @@ export function LocationCombobox({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder || defaultPlaceholder}
-          className="w-full h-9 pl-8 pr-12 text-[13px] text-ui-text bg-ui-card border border-ui-border rounded-lg focus:outline-none focus:ring-1 focus:ring-ui-focus placeholder:text-ui-text-placeholder"
+          className={`w-full h-9 pl-8 pr-12 text-[13px] text-ui-text bg-ui-card border rounded-lg focus:outline-none focus:ring-1 placeholder:text-ui-text-placeholder ${
+            highlightTone === "fix"
+              ? "border-ui-error ring-2 ring-ui-error/20 focus:ring-ui-error"
+              : highlightTone === "review"
+                ? "border-ui-warning ring-2 ring-ui-warning/20 focus:ring-ui-warning"
+                : "border-ui-border focus:ring-ui-focus"
+          }`}
         />
 
         <div className="absolute right-1.5 flex items-center gap-0.5">

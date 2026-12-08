@@ -44,6 +44,7 @@ import type {
   SectionKey,
   TemplateId,
 } from "@/lib/schemas/resume";
+import type { IssueFocusInput } from "@/store/types";
 
 const PdfExportButton = dynamic(
   () =>
@@ -87,6 +88,7 @@ interface EditorTopBarProps {
   foldyMood: FoldyMood;
   foldyMaturity: FoldyMaturityStage;
   onJumpToSection: (section: SectionKey | "basics") => void;
+  onJumpToIssue?: (issue: IssueFocusInput) => void;
   onOpenAtsModal: () => void;
   onOpenJdModal: () => void;
   onOpenAuthModal: () => void;
@@ -99,6 +101,7 @@ export function EditorTopBar({
   foldyMood,
   foldyMaturity,
   onJumpToSection,
+  onJumpToIssue,
   onOpenAtsModal,
   onOpenJdModal,
   onOpenAuthModal,
@@ -467,6 +470,7 @@ export function EditorTopBar({
                   maturity={foldyMaturity}
                   visibility={foldyPrefs.visibility}
                   onJumpToSection={onJumpToSection}
+                  onJumpToIssue={onJumpToIssue}
                   onOpenAtsModal={onOpenAtsModal}
                   onOpenJdModal={onOpenJdModal}
                   onClose={() => setOpenMenu(null)}

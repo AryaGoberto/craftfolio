@@ -2,12 +2,21 @@ import type { ResumeDocument, SectionKey } from "@/lib/schemas/resume";
 
 export type LintStatus = "good" | "review" | "fix";
 
+export interface LintTarget {
+  section: SectionKey | "basics";
+  itemId?: string;
+  bulletId?: string;
+  field?: string;
+  message?: string;
+}
+
 export interface LintItem {
   id: string;
   status: LintStatus;
   title: string;
   description: string;
   targetSection?: SectionKey | "basics";
+  targets?: LintTarget[];
 }
 
 export interface AtsLintReport {
@@ -51,6 +60,13 @@ function detectDatePattern(value: string): string | null {
   return "OTHER";
 }
 
+function findPlaceholderMatch(text: string): string | null {
+  const lower = text.toLowerCase();
+  if (lower.includes("lorem ipsum")) return "lorem ipsum";
+  if (lower.includes("[isi di sini]")) return "[isi di sini]";
+  return null;
+}
+
 export function runAtsLint(
   doc: ResumeDocument,
   pageCount = 1,
@@ -60,8 +76,33 @@ export function runAtsLint(
   const { basics, sections, config } = doc;
 
   // 1. Contact completeness
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(basics.email.trim());
-  if (!basics.fullName.trim() || !emailValid || !basics.phone?.trim()) {
+  const emailTrimmed = basics.email.trim();
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed);
+  const contactTargets: LintTarget[] = [];
+  if (!basics.fullName.trim()) {
+    contactTargets.push({
+      section: "basics",
+      field: "fullName",
+      message: "Nama Lengkap belum diisi.",
+    });
+  }
+  if (!emailValid) {
+    contactTargets.push({
+      section: "basics",
+      field: "email",
+      message: emailTrimmed
+        ? "Format email tidak valid (contoh: nama@domain.com)."
+        : "Email belum diisi.",
+    });
+  }
+  if (!basics.phone?.trim()) {
+    contactTargets.push({
+      section: "basics",
+      field: "phone",
+      message: "Nomor Telepon belum diisi.",
+    });
+  }
+  if (contactTargets.length > 0) {
     items.push({
       id: "contact-completeness",
       status: "fix",
@@ -69,25 +110,51 @@ export function runAtsLint(
       description:
         "Pastikan Nama Lengkap, Email valid, dan Nomor Telepon terisi agar perekrut dapat menghubungi Anda.",
       targetSection: "basics",
+      targets: contactTargets,
     });
   }
 
   // 2. Placeholder detection
-  const combinedText = [
-    basics.fullName,
-    basics.summary.text,
-    ...sections.experience.items.flatMap((i) => [
-      i.company,
-      ...i.bullets.map((b) => b.text),
-    ]),
-  ]
-    .join(" ")
-    .toLowerCase();
-
-  if (
-    combinedText.includes("lorem ipsum") ||
-    combinedText.includes("[isi di sini]")
-  ) {
+  const placeholderTargets: LintTarget[] = [];
+  const fullNamePlaceholder = findPlaceholderMatch(basics.fullName);
+  if (fullNamePlaceholder) {
+    placeholderTargets.push({
+      section: "basics",
+      field: "fullName",
+      message: `Hapus teks placeholder "${fullNamePlaceholder}".`,
+    });
+  }
+  const summaryPlaceholder = findPlaceholderMatch(basics.summary.text);
+  if (summaryPlaceholder) {
+    placeholderTargets.push({
+      section: "summary",
+      field: "summary",
+      message: `Hapus teks placeholder "${summaryPlaceholder}" pada ringkasan.`,
+    });
+  }
+  for (const expItem of sections.experience.items) {
+    const companyPlaceholder = findPlaceholderMatch(expItem.company);
+    if (companyPlaceholder) {
+      placeholderTargets.push({
+        section: "experience",
+        itemId: expItem.id,
+        field: "company",
+        message: `Ganti teks placeholder "${companyPlaceholder}".`,
+      });
+    }
+    for (const bullet of expItem.bullets) {
+      const bulletPlaceholder = findPlaceholderMatch(bullet.text);
+      if (bulletPlaceholder) {
+        placeholderTargets.push({
+          section: "experience",
+          itemId: expItem.id,
+          bulletId: bullet.id,
+          message: `Ganti teks placeholder "${bulletPlaceholder}" dengan pencapaian nyata.`,
+        });
+      }
+    }
+  }
+  if (placeholderTargets.length > 0) {
     items.push({
       id: "placeholder-text",
       status: "fix",
@@ -95,6 +162,7 @@ export function runAtsLint(
       description:
         "Hapus atau ganti teks placeholder ('lorem ipsum' / '[isi di sini]') sebelum mengekspor CV.",
       targetSection: "basics",
+      targets: placeholderTargets,
     });
   }
 
@@ -109,6 +177,16 @@ export function runAtsLint(
         description:
           "Ringkasan yang terlalu pendek atau terlalu panjang kurang efektif saat dipindai cepat oleh perekrut.",
         targetSection: "summary",
+        targets: [
+          {
+            section: "summary",
+            field: "summary",
+            message:
+              wordCount < 15
+                ? `Baru ${wordCount} kata — tambahkan hingga 30–60 kata.`
+                : `Saat ini ${wordCount} kata — ringkas menjadi 30–60 kata.`,
+          },
+        ],
       });
     }
   }
@@ -137,6 +215,12 @@ export function runAtsLint(
         description:
           "Tambahkan minimal satu item atau matikan visibilitas bagian ini agar tidak membingungkan.",
         targetSection: key,
+        targets: [
+          {
+            section: key,
+            message: `Bagian "${group.title}" belum memiliki item aktif. Tambah item atau sembunyikan bagian ini.`,
+          },
+        ],
       });
     }
 
@@ -152,89 +236,179 @@ export function runAtsLint(
         description:
           "Gunakan judul standar (mis. Experience, Education, Skills) agar parser ATS mudah mengenali bagian ini.",
         targetSection: key,
+        targets: [
+          {
+            section: key,
+            field: "sectionTitle",
+            message: `Judul "${group.title}" kurang umum untuk parser ATS.`,
+          },
+        ],
       });
     }
   }
 
   // 5. Missing dates & inconsistent date formats
-  const datePatterns = new Set<string>();
-  let hasMissingDate = false;
+  interface DateOccurrence {
+    target: LintTarget;
+    pattern: string;
+  }
+  const dateOccurrences: DateOccurrence[] = [];
+  const patternCounts = new Map<string, number>();
+  const missingDateTargets: LintTarget[] = [];
 
-  for (const item of sections.experience.items) {
-    if (!item.isVisible) continue;
-    if (!item.startDate.trim() || !item.endDate.trim()) {
-      hasMissingDate = true;
+  for (const sectionKey of ["experience", "education"] as const) {
+    for (const item of sections[sectionKey].items) {
+      if (!item.isVisible) continue;
+      if (!item.startDate.trim()) {
+        missingDateTargets.push({
+          section: sectionKey,
+          itemId: item.id,
+          field: "startDate",
+          message: "Tanggal mulai belum diisi.",
+        });
+      }
+      if (!item.endDate.trim()) {
+        missingDateTargets.push({
+          section: sectionKey,
+          itemId: item.id,
+          field: "endDate",
+          message: "Tanggal selesai (atau 'Sekarang'/'Present') belum diisi.",
+        });
+      }
+
+      const p1 = detectDatePattern(item.startDate);
+      if (p1) {
+        patternCounts.set(p1, (patternCounts.get(p1) ?? 0) + 1);
+        dateOccurrences.push({
+          pattern: p1,
+          target: { section: sectionKey, itemId: item.id, field: "startDate" },
+        });
+      }
+      const p2 = detectDatePattern(item.endDate);
+      if (p2) {
+        patternCounts.set(p2, (patternCounts.get(p2) ?? 0) + 1);
+        dateOccurrences.push({
+          pattern: p2,
+          target: { section: sectionKey, itemId: item.id, field: "endDate" },
+        });
+      }
     }
-    const p1 = detectDatePattern(item.startDate);
-    const p2 = detectDatePattern(item.endDate);
-    if (p1) datePatterns.add(p1);
-    if (p2) datePatterns.add(p2);
   }
 
-  for (const item of sections.education.items) {
-    if (!item.isVisible) continue;
-    if (!item.startDate.trim() || !item.endDate.trim()) {
-      hasMissingDate = true;
-    }
-    const p1 = detectDatePattern(item.startDate);
-    const p2 = detectDatePattern(item.endDate);
-    if (p1) datePatterns.add(p1);
-    if (p2) datePatterns.add(p2);
-  }
-
-  if (hasMissingDate) {
+  if (missingDateTargets.length > 0) {
     items.push({
       id: "missing-dates",
       status: "review",
       title: "Ada tanggal yang belum lengkap",
       description:
         "Lengkapi tanggal mulai dan selesai (atau 'Present'/'Sekarang') pada Pengalaman Kerja dan Pendidikan.",
-      targetSection: "experience",
+      targetSection: missingDateTargets[0].section,
+      targets: missingDateTargets,
     });
   }
 
-  if (datePatterns.size > 1) {
+  if (patternCounts.size > 1) {
+    let dominantPattern = "";
+    let maxCount = -1;
+    for (const [pattern, count] of patternCounts.entries()) {
+      if (count > maxCount) {
+        maxCount = count;
+        dominantPattern = pattern;
+      }
+    }
+    const outlierTargets = dateOccurrences
+      .filter((entry) => entry.pattern !== dominantPattern)
+      .map((entry) => ({
+        ...entry.target,
+        message: `Format "${entry.pattern}" berbeda dari mayoritas ("${dominantPattern}"). Seragamkan lewat pemilih tanggal.`,
+      }));
+    const finalDateTargets =
+      outlierTargets.length > 0
+        ? outlierTargets
+        : dateOccurrences.map((entry) => ({
+            ...entry.target,
+            message: "Seragamkan format tanggal di seluruh CV.",
+          }));
+
     items.push({
       id: "inconsistent-dates",
       status: "review",
       title: "Format tanggal tidak seragam",
       description:
         "Gunakan satu format tanggal yang konsisten di seluruh CV (misalnya 'Jan 2024' atau '2024').",
-      targetSection: "experience",
+      targetSection: finalDateTargets[0]?.section ?? "experience",
+      targets: finalDateTargets,
     });
   }
 
   // 6. Long bullets & first-person pronouns
-  const activeBullets = [
-    ...sections.experience.items.filter((i) => i.isVisible),
-    ...sections.projects.items.filter((i) => i.isVisible),
-    ...sections.volunteering.items.filter((i) => i.isVisible),
-  ].flatMap((i) => i.bullets.filter((b) => b.isVisible));
+  const longBulletTargets: LintTarget[] = [];
+  const pronounTargets: LintTarget[] = [];
+  const pronounRegex = /\b(saya|aku|kami|i|me|my|we)\b/i;
 
-  const hasLongBullet = activeBullets.some((b) => b.text.trim().length > 220);
-  if (hasLongBullet) {
+  if (basics.summary.isVisible) {
+    const match = basics.summary.text.match(pronounRegex);
+    if (match) {
+      pronounTargets.push({
+        section: "summary",
+        field: "summary",
+        message: `Hindari kata ganti "${match[0]}"; tulis langsung ringkasan profil secara objektif.`,
+      });
+    }
+  }
+
+  for (const sectionKey of [
+    "experience",
+    "projects",
+    "volunteering",
+  ] as const) {
+    for (const item of sections[sectionKey].items) {
+      if (!item.isVisible) continue;
+      for (const bullet of item.bullets) {
+        if (!bullet.isVisible) continue;
+        const trimmed = bullet.text.trim();
+        if (trimmed.length > 220) {
+          longBulletTargets.push({
+            section: sectionKey,
+            itemId: item.id,
+            bulletId: bullet.id,
+            message: `Panjang ${trimmed.length} karakter (disarankan maks. 220). Padatkan agar mudah dipindai.`,
+          });
+        }
+        const match = bullet.text.match(pronounRegex);
+        if (match) {
+          pronounTargets.push({
+            section: sectionKey,
+            itemId: item.id,
+            bulletId: bullet.id,
+            message: `Mengandung kata "${match[0]}". Ganti langsung dengan kata kerja aktif.`,
+          });
+        }
+      }
+    }
+  }
+
+  if (longBulletTargets.length > 0) {
     items.push({
       id: "long-bullet",
       status: "review",
       title: "Terdapat bullet point > 220 karakter",
       description:
         "Bullet yang terlalu panjang (> 2–3 baris) sulit dipindai cepat. Ringkas menjadi poin yang lebih padat.",
-      targetSection: "experience",
+      targetSection: longBulletTargets[0].section,
+      targets: longBulletTargets,
     });
   }
 
-  const pronounRegex = /\b(saya|aku|kami|i|me|my|we)\b/i;
-  const hasPronoun =
-    (basics.summary.isVisible && pronounRegex.test(basics.summary.text)) ||
-    activeBullets.some((b) => pronounRegex.test(b.text));
-  if (hasPronoun) {
+  if (pronounTargets.length > 0) {
     items.push({
       id: "first-person-pronoun",
       status: "review",
       title: "Terdeteksi kata ganti orang pertama",
       description:
         "Hindari kata 'Saya', 'Aku', 'I', atau 'My'. Mulai kalimat langsung dengan kata kerja aktif.",
-      targetSection: "experience",
+      targetSection: pronounTargets[0].section,
+      targets: pronounTargets,
     });
   }
 

@@ -98,6 +98,7 @@ export default function EditorPage() {
   const mobileTab = useResumeStore((s) => s.mobileTab);
   const setMobileTab = useResumeStore((s) => s.setMobileTab);
   const setActiveSection = useResumeStore((s) => s.setActiveSection);
+  const focusIssue = useResumeStore((s) => s.focusIssue);
   const toggleFileTree = useResumeStore((s) => s.toggleFileTree);
   const authUser = useResumeStore((s) => s.authUser);
   const authLoading = useResumeStore((s) => s.authLoading);
@@ -394,6 +395,7 @@ export default function EditorPage() {
           setActiveSection(section);
           setMobileTab("edit");
         }}
+        onJumpToIssue={(issue) => focusIssue(issue)}
         onOpenAtsModal={() => setAtsModalOpen(true)}
         onOpenJdModal={() => setJdModalOpen(true)}
         onOpenAuthModal={() => openAuthModal()}
@@ -503,6 +505,17 @@ export default function EditorPage() {
             setActiveSection(section);
             setMobileTab("edit");
           }}
+          onJumpToIssue={(item) =>
+            focusIssue({
+              id: item.id,
+              status: item.status,
+              title: item.title,
+              description: item.description,
+              source: "lint",
+              targetSection: item.targetSection,
+              targets: item.targets,
+            })
+          }
         />
       )}
 
