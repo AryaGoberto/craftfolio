@@ -313,6 +313,21 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
   }
 }
 
+@keyframes taste-tip-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.taste-tip-swap {
+  animation: taste-tip-swap 260ms var(--taste-ease-enter) both;
+}
+
 .taste-enter-1 {
   animation: taste-blur-rise 520ms var(--taste-ease-enter) both;
 }
@@ -423,6 +438,7 @@ dialog.craftfolio-dialog[open]:where(:not([data-closing])) {
 
 @media (prefers-reduced-motion: reduce) {
   .taste-panel-in,
+  .taste-tip-swap,
   .taste-enter-1,
   .taste-enter-2,
   .taste-enter-3,
